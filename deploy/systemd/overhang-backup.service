@@ -1,0 +1,6 @@
+[Unit]
+Description=Overhang daily data backup
+
+[Service]
+Type=oneshot
+ExecStart=%h/app/deploy/backup.sh

@@ -1,0 +1,11 @@
+[Unit]
+Description=Overhang hourly snapshot
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/app
+Environment=OVERHANG_DATA=%h/data
+ExecStart=/usr/bin/python3 -m overhang.collect
+TimeoutStartSec=58min
+Nice=10
