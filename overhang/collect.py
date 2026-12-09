@@ -178,11 +178,13 @@ def main():
             r8 = fr * 8 / hrs if (fr is not None and hrs) else None
             legs.append({"ex": ex, "symbol": t["symbol"], "oi_usd": oi, "funding_pct": fr,
                          "interval_h": hrs, "funding_8h_pct": r8, "lean": lean(r8),
-                         "last_traded": t.get("last_traded")})
+                         "index_price": t.get("index"), "last_traded": t.get("last_traded")})
             oi_sum += oi
             if r8 is not None:
                 w_sum += r8 * oi
         r8_all = w_sum / oi_sum if oi_sum else None
+        idx = sorted(l["index_price"] for l in legs if l["index_price"])
+        price = idx[len(idx) // 2] if idx else None  # median spot index across the perp venues
         per_ex, dropped = cex_depth(cid)
         cex_up = sum(e["up"] for e in per_ex.values())
         cex_dn = sum(e["down"] for e in per_ex.values())
@@ -197,7 +199,7 @@ def main():
         j_dn = (jd or {}).get("down_usd") or 0.0
         up, dn = cex_up + j_up, cex_dn + j_dn
         rows.append({
-            "coin_id": cid, "symbol": c["symbol"], "mint": c["mint"],
+            "coin_id": cid, "symbol": c["symbol"], "mint": c["mint"], "price_usd": price,
             "oi_usd": oi_sum, "perps": legs, "funding_8h_pct": r8_all, "lean": lean(r8_all),
             "cex": per_ex, "cex_dropped": dropped, "cex_up_usd": cex_up, "cex_down_usd": cex_dn,
             "jup": jd, "depth_up_usd": up, "depth_down_usd": dn,

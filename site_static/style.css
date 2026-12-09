@@ -1,0 +1,37 @@
+:root{--bg:#f9f9f9;--surface:#fff;--ink:#191919;--ink2:#666;--line:#e3e3e3;--series:#257de0;--watch:#fbb315;--severe:#dc3c3d;--link:#1b64be}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--line:#333;--series:#338ced;--link:#6aabf1}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;gap:24px;align-items:baseline;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--surface)}
+.brand{font-weight:700;color:var(--ink);text-decoration:none}
+nav a{margin-right:16px}
+a{color:var(--link)}
+main{max-width:1100px;margin:0 auto;padding:12px 16px}
+h1{font-size:20px;margin:8px 0}h1 small{font-size:13px;color:var(--ink2);font-weight:400}
+h2{font-size:16px;margin:20px 0 6px}
+.meta,.note,footer{color:var(--ink2)}
+.note{font-size:13px;max-width:760px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;background:var(--surface);width:100%}
+th,td{padding:3px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-weight:600;font-size:12px;color:var(--ink2)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.lv-no-depth td{color:var(--ink2)}
+table.kv{width:auto}table.kv th{font-size:13px}
+.badge{display:inline-block;padding:0 6px;border-radius:3px;font-size:12px;font-weight:600}
+.badge.watch{background:var(--watch);color:#0b0b0b}.badge.severe{background:var(--severe);color:#fff}
+.pos{display:flex;flex-wrap:wrap;gap:12px;margin:6px 0}
+.pos input,.pos select{width:110px;margin-left:4px;font:inherit}
+.posout{background:var(--surface);border:1px solid var(--line);padding:4px 12px;max-width:760px}
+.chart{width:100%;max-width:720px;height:auto;background:var(--surface);display:block;margin-bottom:8px}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .tick{fill:var(--ink2);font-size:11px}
+.chart .series{fill:none;stroke:var(--series);stroke-width:2}
+.chart .dot{fill:var(--series);stroke:var(--surface);stroke-width:2;cursor:default}
+.chart .line-watch{stroke:var(--watch);stroke-width:1;stroke-dasharray:4 3}
+.chart .line-severe{stroke:var(--severe);stroke-width:1;stroke-dasharray:4 3}
+.tip{position:absolute;background:var(--ink);color:var(--bg);padding:2px 6px;border-radius:3px;font-size:12px;pointer-events:none}
+.verdict{font-size:15px;max-width:760px}
+footer{padding:12px 16px;border-top:1px solid var(--line);font-size:12px}
+.attr{font-weight:600;color:var(--ink)}
+code{font-size:12px}
