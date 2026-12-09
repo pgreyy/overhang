@@ -1,5 +1,5 @@
 """HTTP GET with per-host pacing, retries and an optional on-disk cache. Standard library only."""
-import gzip, hashlib, json, os, pathlib, time, urllib.error, urllib.parse, urllib.request
+import gzip, hashlib, http.client, json, os, pathlib, time, urllib.error, urllib.parse, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = pathlib.Path(os.environ.get("OVERHANG_DATA") or ROOT / "data")
@@ -34,7 +34,8 @@ def get_json(url, params=None, headers=None, gap=0.5, ttl=0, tries=6):
                 time.sleep(min(60, 5 * 2 ** attempt))
                 continue
             return {"_error": e.code}
-        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
+        except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError):
+            # dropped connections, resets, timeouts and bad JSON are retried, then counted as a failure
             time.sleep(min(60, 5 * 2 ** attempt))
             continue
         if f:

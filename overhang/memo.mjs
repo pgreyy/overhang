@@ -60,7 +60,9 @@ async function main() {
     const st = (await rpc("getSignatureStatuses", [[signature]])).value[0];
     if (st && st.err) throw new Error("transaction failed: " + JSON.stringify(st.err));
     if (st && (st.confirmationStatus === "confirmed" || st.confirmationStatus === "finalized")) {
-      console.log(JSON.stringify({ signature, slot: st.slot, signer: b58encode(pub) }));
+      let block_time = null;
+      try { block_time = await rpc("getBlockTime", [st.slot]); } catch (e) { block_time = null; }
+      console.log(JSON.stringify({ signature, slot: st.slot, block_time, signer: b58encode(pub) }));
       return;
     }
   }

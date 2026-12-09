@@ -35,3 +35,12 @@ table.kv{width:auto}table.kv th{font-size:13px}
 footer{padding:12px 16px;border-top:1px solid var(--line);font-size:12px}
 .attr{font-weight:600;color:var(--ink)}
 code{font-size:12px}
+.tag{color:var(--ink2);font-size:12px}
+.status{color:var(--ink2);font-size:13px;margin:4px 0 8px}
+.stale{background:var(--severe);color:#fff;padding:6px 10px;margin:8px 0;font-weight:600}
+.prov{background:var(--surface);border:1px solid var(--line);padding:4px 12px;margin:14px 0;max-width:900px}
+.prov summary{cursor:pointer;font-weight:600}
+.prov h3{font-size:13px;margin:12px 0 4px}
+.prov table{width:auto}
+.assume,.events{max-width:860px;font-size:13px}
+.kv small{color:var(--ink2)}

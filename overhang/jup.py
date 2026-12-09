@@ -82,11 +82,17 @@ def depth(mint, decimals, start_up=5000.0, start_down=5000.0):
     c0 = calls[0]
     scale = 10 ** decimals
     got = _quote(USDC, mint, TINY_USD * 1e6)
+    if got == 0:
+        return {"status": "no_route", "up_usd": None, "down_usd": None, "tiny_usd": TINY_USD,
+                "target": TARGET, "calls": calls[0] - c0}
     if not got:
         return None
     p_buy = TINY_USD / (got / scale)          # USD per token, buying
     tiny_tok = TINY_USD / p_buy * scale
     got = _quote(mint, USDC, tiny_tok)
+    if got == 0:
+        return {"status": "no_route", "up_usd": None, "down_usd": None, "tiny_usd": TINY_USD,
+                "target": TARGET, "calls": calls[0] - c0}
     if not got:
         return None
     p_sell = (got / 1e6) / (tiny_tok / scale)  # USD per token, selling
@@ -102,4 +108,5 @@ def depth(mint, decimals, start_up=5000.0, start_down=5000.0):
 
     u = _search(up, start_up)
     d = _search(down, start_down)
-    return {"up_usd": u, "down_usd": d, "ref_buy": p_buy, "ref_sell": p_sell, "calls": calls[0] - c0}
+    return {"status": "ok" if u is not None and d is not None else "partial", "up_usd": u, "down_usd": d,
+            "ref_buy": p_buy, "ref_sell": p_sell, "tiny_usd": TINY_USD, "target": TARGET, "calls": calls[0] - c0}

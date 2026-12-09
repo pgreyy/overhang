@@ -50,3 +50,20 @@ def warnings():
     if not f.exists():
         return []
     return [json.loads(l) for l in f.read_text().splitlines() if l.strip()]
+
+
+def run_complete(raw):
+    """True or False for runs that recorded coverage; None for older snapshots that did not."""
+    return (raw.get("run") or {}).get("complete")
+
+
+def last_complete(snaps):
+    """Latest snapshot whose run met required coverage (older unrecorded snapshots count, labelled legacy)."""
+    for s in reversed(snaps):
+        if run_complete(s[2]) is not False:
+            return s
+    return None
+
+
+def event_kind(w):
+    return w.get("kind", "warning")
