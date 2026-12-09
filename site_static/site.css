@@ -1,0 +1,102 @@
+/* Overhang site styles. Uses only --ov-* semantic and component tokens from tokens.css. No raw colour values. */
+
+.skip { position: absolute; left: -9999px; top: 0; }
+.skip:focus { left: var(--ov-pad-panel); top: var(--ov-gap); background: var(--ov-raised); color: var(--ov-text-strong); padding: var(--ov-gap) var(--ov-pad-row); border-radius: var(--ov-radius-control); z-index: 10; }
+
+.site-head { border-bottom: 1px solid var(--ov-line); background: var(--ov-surface); }
+.head-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px var(--ov-pad-panel); padding-block: var(--ov-pad-row); }
+.brand { font-weight: 600; font-size: 1.0625rem; color: var(--ov-text-strong); text-decoration: none; }
+.tagline { color: var(--ov-text-muted); font-size: .8125rem; }
+.site-head nav { display: flex; gap: var(--ov-pad-panel); margin-left: auto; }
+.site-head nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ov-text); text-decoration: none; }
+.site-head nav a:hover { color: var(--ov-accent); }
+
+main.wrap { padding-block: var(--ov-pad-panel); }
+main h1 { font-size: 1.375rem; line-height: 1.75rem; font-weight: 600; margin-bottom: var(--ov-gap); }
+main h2 { font-size: 1.0625rem; margin: var(--ov-gap-section) 0 var(--ov-gap); }
+.panel h2, .stress h2 { margin-top: 0; }
+main h3 { font-size: .875rem; margin: var(--ov-pad-panel) 0 var(--ov-gap); }
+main section { margin-top: var(--ov-pad-panel); }
+.lede { color: var(--ov-text); margin: 0 0 var(--ov-gap); }
+.small { font-size: .8125rem; }
+.muted { color: var(--ov-text-muted); }
+code { font-family: var(--ov-font-data); font-size: .8125rem; overflow-wrap: anywhere; }
+p, li, td, dd { overflow-wrap: anywhere; }
+.banner { margin-top: var(--ov-gap); }
+.banner[hidden] { display: none; }
+.fresh .fa-solid { margin-right: 4px; }
+
+/* Board rows: the kit grid, with level placed second on wide screens and detail behind the tap on phones */
+.board-head > span, .board-row > span { min-width: 0; }
+.board .lvl { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.board .chg { color: var(--ov-text-muted); }
+.board .obs { display: block; font-size: .75rem; }
+.board-row .ratio { text-align: right; }
+@media (max-width: 767px) {
+  .board-row .more { display: none; }
+}
+@media (min-width: 768px) {
+  .board-row .tok, .board-head > span:nth-child(1) { order: -2; }
+  .board-row .lvl { order: -1; }
+  .board-row .num, .board-head .num { text-align: right; }
+}
+
+.risk { display: inline-flex; align-items: center; padding: 1px 6px; border: 1px solid var(--ov-line-strong); border-radius: var(--ov-radius-control); font-size: .75rem; color: var(--ov-text-strong); white-space: nowrap; }
+.risk-line { font-size: .8125rem; }
+.disclaimer { color: var(--ov-text); font-size: .8125rem; }
+
+/* Token page */
+.token-head .id { font-size: .8125rem; font-weight: 400; }
+.chips { display: flex; flex-wrap: wrap; gap: var(--ov-gap); align-items: center; margin: 0 0 var(--ov-gap); }
+.strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin: var(--ov-pad-panel) 0 var(--ov-gap); background: var(--ov-line); border: 1px solid var(--ov-line); border-radius: var(--ov-radius-panel); overflow: hidden; }
+.strip > div { background: var(--ov-surface); padding: var(--ov-pad-row) var(--ov-pad-panel); }
+.strip dt { font-size: .75rem; color: var(--ov-text-muted); }
+.strip dd { margin: 0; font-size: 1.125rem; color: var(--ov-text-strong); text-align: left; }
+@media (min-width: 768px) { .strip { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.sides { display: grid; gap: var(--ov-pad-panel); }
+@media (min-width: 768px) { .sides { grid-template-columns: 1fr 1fr; } }
+.side h3 { margin: 0 0 4px; }
+.big { font-size: 1.375rem; color: var(--ov-text-strong); text-align: left; margin: 0; }
+.prov summary { cursor: pointer; font-weight: 600; color: var(--ov-text-strong); min-height: 44px; display: flex; align-items: center; }
+.prov .tbl { margin-bottom: var(--ov-pad-row); }
+
+/* Stress scenario: dashed box from the kit, never styled like live data */
+.stress { margin-top: var(--ov-gap-section); }
+.stress-form { display: grid; gap: 0 var(--ov-pad-panel); }
+@media (min-width: 768px) { .stress-form { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.stress-form input, .stress-form select { width: 100%; }
+.stress-out { border-top: 1px dashed var(--stress-border); padding-top: var(--ov-gap); }
+.assume { font-size: .8125rem; color: var(--ov-text-muted); padding-left: 1.2em; }
+
+/* History line */
+.chart { width: 100%; height: auto; display: block; background: var(--ov-surface); border: 1px solid var(--ov-line); border-radius: var(--ov-radius-panel); }
+.chart .grid { stroke: var(--ov-line); stroke-width: 1; }
+.chart .tick { fill: var(--ov-text-muted); font: 11px var(--ov-font-data); }
+.chart .series { fill: none; stroke: var(--ov-accent); stroke-width: 2; }
+.chart .dot { fill: var(--ov-accent); stroke: var(--ov-surface); stroke-width: 2; }
+.chart .line-watch { stroke: var(--ov-watch-text); stroke-width: 1; stroke-dasharray: 4 3; }
+.chart .line-severe { stroke: var(--ov-severe-text); stroke-width: 1; stroke-dasharray: 4 3; }
+.tip { position: absolute; background: var(--ov-raised); color: var(--ov-text-strong); border: 1px solid var(--ov-line-strong); padding: 2px 6px; border-radius: var(--ov-radius-control); font: 12px var(--ov-font-data); pointer-events: none; }
+.hist-table { margin-top: var(--ov-pad-row); }
+.hist-table summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--ov-accent); }
+
+/* Tables: numbers right aligned in cells too */
+.tbl th.num, .tbl td.num { text-align: right; }
+@media (max-width: 767px) { .tbl td.num { text-align: right; } }
+
+/* Empty state */
+.empty { display: flex; flex-wrap: wrap; gap: var(--ov-gap) var(--ov-pad-row); align-items: center; color: var(--ov-text-muted); }
+.empty p { margin: 0; flex: 1 1 200px; }
+
+/* Scorecard and method */
+.score-head p { margin: 0 0 var(--ov-gap); }
+.method ol, .method ul { padding-left: 1.2em; }
+.attr { color: var(--ov-text-strong); font-weight: 500; }
+
+/* Board on wide screens: flexible columns so the table fits from 768px up without clipping */
+@media (min-width: 768px) {
+  .board-head, .board-row { grid-template-columns: minmax(0,1.1fr) minmax(0,1.6fr) minmax(0,.9fr) minmax(0,.9fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.8fr); }
+  .board .risk { white-space: normal; }
+  .board-row .chg, .board-head > span:last-child { padding-left: var(--ov-gap); }
+}
+.chips .muted { font-size: .8125rem; }

@@ -1,0 +1,84 @@
+/* Overhang tokens: primitive -> semantic -> component. Components use only var(--ov-*) semantic or component names. */
+
+:root {
+  /* 1. Primitive */
+  --p-gray-950: #0B0E12;
+  --p-gray-900: #11151B;
+  --p-gray-800: #1D232C;
+  --p-gray-750: #262D37;
+  --p-gray-500: #6B7684;
+  --p-gray-400: #9AA4B2;
+  --p-gray-300: #B4BCC8;
+  --p-gray-200: #D5DAE1;
+  --p-gray-100: #ECEFF3;
+  --p-blue-400: #5BB5E6;
+  --p-blue-300: #8FD0F2;
+  --p-blue-950: #06222F;
+  --p-amber-500: 229 169 59;
+  --p-amber-300: #F2C46D;
+  --p-red-500: 240 100 90;
+  --p-red-300: #FF9A90;
+  --p-slate-500: 91 101 115;
+
+  --p-font-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --p-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --p-space-1: 4px; --p-space-2: 8px; --p-space-3: 12px; --p-space-4: 16px; --p-space-6: 24px; --p-space-8: 32px;
+  --p-radius-1: 6px; --p-radius-2: 10px;
+  --p-dur-fast: 120ms;
+
+  /* 2. Semantic */
+  --ov-ground: var(--p-gray-950);
+  --ov-surface: var(--p-gray-900);
+  --ov-raised: var(--p-gray-800);
+  --ov-line: var(--p-gray-750);
+  --ov-line-strong: var(--p-gray-500);
+  --ov-text-strong: var(--p-gray-100);
+  --ov-text: var(--p-gray-200);
+  --ov-text-muted: var(--p-gray-400);
+  --ov-accent: var(--p-blue-400);
+  --ov-on-accent: var(--p-blue-950);
+  --ov-focus: var(--p-blue-300);
+  --ov-watch-text: var(--p-amber-300);
+  --ov-watch-fill: rgb(var(--p-amber-500) / .16);
+  --ov-severe-text: var(--p-red-300);
+  --ov-severe-fill: rgb(var(--p-red-500) / .16);
+  --ov-neutral-text: var(--p-gray-300);
+  --ov-neutral-fill: rgb(var(--p-slate-500) / .25);
+  --ov-font-sans: var(--p-font-sans);
+  --ov-font-data: var(--p-font-mono);
+  --ov-gap: var(--p-space-2);
+  --ov-pad-row: var(--p-space-3);
+  --ov-pad-panel: var(--p-space-4);
+  --ov-gap-section: var(--p-space-8);
+  --ov-radius-control: var(--p-radius-1);
+  --ov-radius-panel: var(--p-radius-2);
+
+  /* 3. Component */
+  --board-row-bg: var(--ov-surface);
+  --board-row-bg-hover: var(--ov-raised);
+  --board-head-text: var(--ov-text-muted);
+  --chip-watch-bg: var(--ov-watch-fill);
+  --chip-watch-fg: var(--ov-watch-text);
+  --chip-severe-bg: var(--ov-severe-fill);
+  --chip-severe-fg: var(--ov-severe-text);
+  --chip-neutral-bg: var(--ov-neutral-fill);
+  --chip-neutral-fg: var(--ov-neutral-text);
+  --btn-primary-bg: var(--ov-accent);
+  --btn-primary-fg: var(--ov-on-accent);
+  --field-border: var(--ov-line-strong);
+  --panel-bg: var(--ov-surface);
+  --panel-border: var(--ov-line);
+  --stress-border: var(--ov-line-strong); /* dashed, marks the box as hypothetical */
+}
+
+*,*::before,*::after { box-sizing: border-box; }
+html { color-scheme: dark; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--ov-ground); color: var(--ov-text); font: 400 1rem/1.5 var(--ov-font-sans); min-height: 100vh; }
+@supports (min-height: 100dvh) { body { min-height: 100dvh; } }
+h1,h2,h3 { color: var(--ov-text-strong); text-wrap: balance; margin: 0; }
+p { text-wrap: pretty; }
+a { color: var(--ov-accent); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--ov-focus); outline-offset: 2px; }
+.num { font-family: var(--ov-font-data); font-variant-numeric: tabular-nums; text-align: right; }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
