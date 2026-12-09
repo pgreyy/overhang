@@ -1,11 +1,16 @@
 [Unit]
-Description=Overhang hourly snapshot
+Description=Overhang hourly snapshot, devnet warning stamps and site rebuild
 After=network-online.target
 
 [Service]
 Type=oneshot
 WorkingDirectory=%h/app
 Environment=OVERHANG_DATA=%h/data
+Environment=OVERHANG_STAMP_KEY=%h/keys/devnet-stamper.json
+Environment=OVERHANG_SITE_URL=https://overhang.greyy.cc
+Environment=OVERHANG_WWW=%h/www
 ExecStart=/usr/bin/python3 -m overhang.collect
+ExecStartPost=/usr/bin/python3 -m overhang.warn
+ExecStartPost=/usr/bin/python3 -m overhang.site
 TimeoutStartSec=58min
 Nice=10

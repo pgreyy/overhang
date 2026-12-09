@@ -1,0 +1,12 @@
+[Unit]
+Description=Overhang site on localhost:8792
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/app
+ExecStart=/usr/bin/python3 -m overhang.serve 8792 %h/www
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

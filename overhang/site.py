@@ -8,7 +8,7 @@ import datetime as dt, html, json, math, os, pathlib, shutil, statistics, sys
 from .net import ROOT
 from .levels import NO_DEPTH_USD, SEVERE, WATCH, level, price, smaller_side, snapshots, warnings
 
-SITE_URL = (os.environ.get("OVERHANG_SITE_URL") or "http://localhost:8790").rstrip("/")
+SITE_URL = (os.environ.get("OVERHANG_SITE_URL") or "https://overhang.greyy.cc").rstrip("/")
 STATIC = ROOT / "site_static"
 MISS_SWING = 0.20   # an unflagged token that swung this much in the window counts as a miss
 WINDOW_H = 24
@@ -370,7 +370,27 @@ def build(out):
     return len(rows)
 
 
-if __name__ == "__main__":
-    out = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "build" / "site"
+def publish(www):
+    """Build into a fresh folder next to the www link, then switch the link in one step."""
+    www = pathlib.Path(www)
+    builds = www.parent / "builds"
+    builds.mkdir(parents=True, exist_ok=True)
+    out = builds / dt.datetime.now(dt.timezone.utc).strftime("site-%Y%m%dT%H%M%SZ")
     n = build(out)
+    tmp = www.parent / (www.name + ".new")
+    if tmp.is_symlink() or tmp.exists():
+        tmp.unlink()
+    tmp.symlink_to(out)
+    os.replace(tmp, www)
+    for old in sorted(builds.glob("site-*"))[:-3]:  # keep the last three builds
+        shutil.rmtree(old)
+    return n, out
+
+
+if __name__ == "__main__":
+    if os.environ.get("OVERHANG_WWW"):
+        n, out = publish(os.environ["OVERHANG_WWW"])
+    else:
+        out = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "build" / "site"
+        n = build(out)
     print(f"built {n} token pages into {out}")
