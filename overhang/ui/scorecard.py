@@ -1,7 +1,8 @@
-"""Scorecard: sample banner, metric cards, ratio vs move scatter and the warning ledger."""
+"""Scorecard: metric cards, ratio vs move scatter, and the warning ledger with its sample notice."""
+import datetime as dt
 from ..levels import SEVERE
 from .fmt import DASH, E, pct, ratio_txt, when
-from .parts import LevelBadge, StatCard, TxLink
+from .parts import Carousel, LevelBadge, Notice, StatCard, TxLink
 
 
 def _rate(hit, n):
@@ -51,20 +52,31 @@ def _scatter(m):
 </section>"""
 
 
+def _date(r):
+    """Full date on wide screens, two short lines on phones; the column header carries UTC."""
+    c = r["confirmed"]
+    if not c:
+        t = "Pending" if r["tx"] else "Not recorded"
+        return f'<span class="d-long">{t}</span><span class="d-short"><span>{t}</span></span>'
+    d = dt.datetime.fromisoformat(c)
+    return (f'<span class="d-long">{d.strftime("%Y-%m-%d %H:%M")}</span>'
+            f'<span class="d-short"><span>{d.day} {d.strftime("%b")}</span><span>{d.strftime("%H:%M")}</span></span>')
+
+
 def ScorecardPage(m):
     s = m["score"]
     small = s["f_n"] < s["min_sample"]
     f_v, f_l = _rate(s["f_hit"], s["f_n"])
     u_v, u_l = _rate(s["u_hit"], s["u_n"])
-    banner = (f'<div class="note-amber" role="note"><b>Not enough data yet:</b> {s["recorded"]} warnings recorded, '
-              f'{s["scored"]} scored, {s["f_hit"]} of {s["f_n"]} followed by a move over {s["large"] * 100:.0f}%, '
-              f'against {s["u_hit"]} of {s["u_n"]} for tokens that were not flagged.</div>') if small else ""
-    cards = (StatCard("Warnings recorded", str(s["recorded"]), f'{s["scored"]} scored, {s["open"]} open')
-             + StatCard(f"Flagged, moved over {s['large'] * 100:.0f}%", f_v, f_l)
-             + StatCard(f"Unflagged, moved over {s['large'] * 100:.0f}%", u_v, u_l))
+    strip = Notice("sample", f'<b>Not enough data yet:</b> {s["scored"]} of {s["recorded"]} warnings scored, '
+                   f'{s["f_hit"]} of {s["f_n"]} moved over {s["large"] * 100:.0f}%, unflagged {s["u_hit"]} of {s["u_n"]}.',
+                   "notice-slim", "sample notice") if small else ""
+    cards = [StatCard("Warnings recorded", str(s["recorded"]), f'{s["scored"]} scored, {s["open"]} open'),
+             StatCard(f"Flagged, moved over {s['large'] * 100:.0f}%", f_v, f_l),
+             StatCard(f"Unflagged, moved over {s['large'] * 100:.0f}%", u_v, u_l)]
     if s["med_flagged"] is not None and s["med_unflagged"] is not None:
-        cards += StatCard("Median largest move", f'{pct(s["med_flagged"], False)} / {pct(s["med_unflagged"], False)}',
-                          "flagged / unflagged, scored windows")
+        cards.append(StatCard("Median largest move", f'{pct(s["med_flagged"], False)} / {pct(s["med_unflagged"], False)}',
+                          "flagged / unflagged, scored windows"))
     counts = {"all": len(m["ledger"]), "scored": sum(r["scored"] for r in m["ledger"])}
     counts["open"] = counts["all"] - counts["scored"]
     tabs = "".join(f'<button type="button" class="seg-b{" is-on" if k == "all" else ""}" data-tab="{k}" '
@@ -78,19 +90,19 @@ def ScorecardPage(m):
                   else f'<span class="badge muted-b" title="Window closes {when(r["closes"])}">Open</span>')
         rows.append(
             f'<tr data-state="{"scored" if r["scored"] else "open"}"><td class="sticky s1 mono">{r["n"]}</td>'
-            f'<td class="sticky s2 mono">{when(r["confirmed"]) if r["confirmed"] else ("Pending" if r["tx"] else "Not recorded")}</td>'
-            f'<td><a href="/token/{E(r["symbol"])}/">{E(r["symbol"])}</a></td><td>{LevelBadge(r["level"])}</td>'
+            f'<td class="sticky s2 mono">{_date(r)}</td>'
+            f'<td class="sticky s3"><a href="/token/{E(r["symbol"])}/">{E(r["symbol"])}</a></td><td>{LevelBadge(r["level"])}</td>'
             f'<td class="num mono">{ratio_txt(r["ratio"])}</td><td>{status}</td><td class="num mono">{own}</td>'
             f'<td class="num mono">{pct(r["dchg"])}</td><td class="num mono">{pct(r["med"], False)}</td>'
             f'<td>{over}</td><td>{TxLink(r["tx"])}</td></tr>')
     return f"""<div class="title-row"><div><h1 class="h1">Scorecard</h1>
 <p class="lede">Every warning is checked 24 hours later against tokens that were not flagged.</p></div></div>
-{banner}
-<section class="stats stats-4" aria-label="Summary">{cards}</section>
+{Carousel(cards, "Summary")}
 {_scatter(m)}
 <section class="card" id="ledger"><div class="card-head"><h2 class="h2">Warnings</h2><div class="seg seg-s" id="led-tabs">{''.join(tabs)}</div></div>
-<div class="tscroll"><table class="tbl ledger"><thead><tr><th class="sticky s1" scope="col">#</th><th class="sticky s2" scope="col">Confirmed (UTC)</th>
-<th scope="col">Token</th><th scope="col">Level</th><th class="num" scope="col">Ratio at warning</th><th scope="col">Status</th>
+{strip}
+<div class="tscroll"><table class="tbl ledger"><thead><tr><th class="sticky s1" scope="col">#</th><th class="sticky s2" scope="col"><span class="d-long">Confirmed (UTC)</span><span class="d-short">UTC</span></th>
+<th class="sticky s3" scope="col">Token</th><th scope="col">Level</th><th class="num" scope="col">Ratio at warning</th><th scope="col">Status</th>
 <th class="num" scope="col">Largest 24h move</th><th class="num" scope="col">Depth change 24h</th><th class="num" scope="col">Unflagged median</th>
 <th scope="col">Over {s['large'] * 100:.0f}%</th><th scope="col">Record</th></tr></thead>
 <tbody>{''.join(rows)}<tr class="empty" hidden><td colspan="11">No warnings in this view.</td></tr></tbody></table></div>

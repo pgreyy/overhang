@@ -7,7 +7,7 @@
 @font-face { font-family: "Chivo Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url(/fonts/chivo-mono-latin-500-normal.woff2) format("woff2"); }
 @font-face { font-family: "Chivo Mono"; font-style: normal; font-weight: 600; font-display: swap; src: url(/fonts/chivo-mono-latin-600-normal.woff2) format("woff2"); }
 @font-face { font-family: "Chivo Mono"; font-style: normal; font-weight: 700; font-display: swap; src: url(/fonts/chivo-mono-latin-700-normal.woff2) format("woff2"); }
-@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 600; font-display: swap; src: url(/fonts/space-grotesk-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Fraunces"; font-style: italic; font-weight: 600; font-display: swap; src: url(/fonts/fraunces-latin-600-italic.woff2) format("woff2"); }
 
 :root {
   /* colour */
@@ -39,7 +39,7 @@
   /* type */
   --font-ui: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "Chivo Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
-  --font-brand: "Space Grotesk", var(--font-ui);
+  --font-brand: "Fraunces", Georgia, serif;
   --fs-body: 14px;
   --fs-ui: 13px;
   --fs-cell: 13px;
@@ -72,7 +72,7 @@
   --t-hover: 120ms;
 }
 @media (min-width: 480px) { :root { --gutter: 24px; } }
-@media (min-width: 768px) { :root { --gutter: 32px; --fs-h1: 28px; --fs-hero: 34px; } }
+@media (min-width: 768px) { :root { --gutter: 32px; --fs-h1: 28px; --fs-hero: 34px; --fs-brand: 20px; } }
 @media (min-width: 1280px) { :root { --gutter: 48px; --fs-body: 15px; --card-pad: 20px; } }
 @media (min-width: 1920px) { :root { --rail: 400px; } }
 @media (pointer: coarse) { :root { --ctl-h: 36px; } }

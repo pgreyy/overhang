@@ -2,9 +2,12 @@
 footer and the phone tab bar."""
 import json
 from .fmt import DISCLAIMER, E, NAME, REPO_URL, SITE_URL, hhmm, ratio_txt
-from .parts import MARK, LevelBadge, icon
+from .parts import MARK, NOTICE_KEYS, LevelBadge, Notice, icon
 
-ASSET_V = "4"
+ASSET_V = "5"
+HEAD_JS = ("<script>(function(d){d.classList.add('js');try{var k=[%s];for(var i=0;i<k.length;i++)"
+           "if(localStorage.getItem('ov-notice-'+k[i])==='closed')d.classList.add('nd-'+k[i]);}catch(e){}})"
+           "(document.documentElement)</script>") % ",".join("'%s'" % k for k in NOTICE_KEYS)
 
 
 def _search_data(m):
@@ -56,6 +59,7 @@ def Layout(m, title, desc, path, body, active, extra_head=""):
         for k, label, href, _ in items)
     upd = hhmm(m["t"])
     stale = m["stale_build"]
+    status_txt = (f"Data is old. Showing last full update at {upd}" if stale else f"Data complete. Updated {upd}")
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -80,16 +84,16 @@ def Layout(m, title, desc, path, body, active, extra_head=""):
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/archivo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/chivo-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/fraunces-latin-600-italic.woff2" as="font" type="font/woff2" crossorigin>
+{HEAD_JS}
 <link rel="stylesheet" href="/tokens.css?v={ASSET_V}">
 <link rel="stylesheet" href="/site.css?v={ASSET_V}">
 {extra_head}</head>
 <body data-page="{active}" data-updated="{E(m['t'])}" data-stale-h="{m['stale_h']}">
 <a class="skip" href="#main">Skip to content</a>
-<div class="banner" id="stale" role="status"{'' if stale else ' hidden'}><div class="wrap banner-in">
-{icon('clock')}<span>Data is old. Showing the last full update from <span class="mono">{upd}</span>.</span>
-<span class="badge example" id="stale-example" hidden>Example</span></div></div>
+<div class="banner" id="stale" role="status"{'' if stale else ' hidden'}><div class="wrap">{Notice("stale", f'{icon("clock")}<span>Data is old. Showing the last full update from <span class="mono">{upd}</span>.</span><span class="badge example" id="stale-example" hidden>Example</span>', "notice-banner", "old-data notice")}</div></div>
 <header class="hdr"><div class="wrap hdr-in">
-<a class="brand" href="/" aria-label="{NAME}, Board">{MARK}<span class="wordmark">{NAME}</span></a>
+<a class="brand" href="/" aria-label="{NAME}, Board">{MARK}<span class="wordmark" aria-hidden="true">overhang</span></a>
 <nav class="nav" aria-label="Main"><div class="nav-track" id="nav">{nav}<span class="nav-pill" aria-hidden="true"></span><span class="nav-line" aria-hidden="true"></span></div></nav>
 <div class="tools">
 <div class="search" id="search" role="search">
@@ -101,7 +105,7 @@ def Layout(m, title, desc, path, body, active, extra_head=""):
 <ul class="q-list" id="q-list" role="listbox" hidden></ul>
 </div>
 <button type="button" class="icon-btn search-open" id="q-open">{icon('search')}<span class="sr">Search tokens</span></button>
-<span class="status{' is-stale' if stale else ''}" id="status" title="Last complete snapshot {E(m['t'])}"><span class="status-dot" aria-hidden="true"></span><span class="status-text">Updated <span class="mono">{upd}</span></span></span>
+<span class="status{' is-stale' if stale else ''}" id="status" data-hhmm="{upd}"><button type="button" class="status-btn" aria-describedby="status-card" aria-expanded="false"><span class="status-dot" aria-hidden="true"></span><span class="sr">Data status</span></button><span class="status-card" id="status-card" role="tooltip">{status_txt}</span></span>
 </div></div>{_dropdown(m)}</header>
 <main id="main" class="wrap main">
 {body}
@@ -129,7 +133,7 @@ def Footer(top):
     project = [("GitHub", REPO_URL), ("README", REPO_URL + "#readme"), ("License", REPO_URL + "/blob/master/LICENSE")]
     return f"""<footer class="ftr"><div class="wrap">
 <div class="ftop">
-<div class="fbrand"><a class="brand" href="/">{MARK}<span class="wordmark">{NAME}</span></a>
+<div class="fbrand"><a class="brand" href="/" aria-label="{NAME}">{MARK}<span class="wordmark" aria-hidden="true">overhang</span></a>
 <p>Overhang compares leveraged bets on perpetual futures with the spot liquidity available to absorb them.
 {DISCLAIMER}</p></div>
 <div class="flinks">{col("Product", product)}{col("Resources", resources)}{col("Project", project)}</div>

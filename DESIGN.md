@@ -17,10 +17,12 @@ variables. There is one theme for now, structured so a dark theme can be added b
 
 ## Type
 
-- Wordmark: Space Grotesk 600, 17px.
+- Wordmark: lowercase "overhang" in Fraunces 600 italic, 17px on phones and 20px from 768px, in the header and the
+  footer. Running text and page titles keep the normal name, Overhang.
 - Interface and text: Archivo. Body 14px (15px from 1280px wide), labels 13px, captions 12px, never under 11px.
   Page titles 24px on phones and 28px from 768px; section headings 18px.
-- Every number: Chivo Mono with tabular figures. Stat values 22px; the token page ratio 30px on phones and 34px
+- Numbers in sentences and card values: Archivo with tabular figures. Chivo Mono only for table figures and chart
+  labels. Stat values 22px; the token page ratio 30px on phones and 34px
   from 768px.
 - Fonts are self-hosted in [site_static/fonts/](site_static/fonts/) (SIL Open Font License, see OFL.txt there).
 

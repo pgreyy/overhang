@@ -54,5 +54,14 @@ def day(iso):
     return f"{d.day} {d.strftime('%b %Y')}"
 
 
+def day_short(iso):
+    d = dt.datetime.fromisoformat(iso)
+    return f"{d.day} {d.strftime('%b')}"
+
+
+def hm(iso):
+    return dt.datetime.fromisoformat(iso).strftime("%H:%M") if iso else DASH
+
+
 def short_tx(sig):
     return f"{sig[:4]}...{sig[-4:]}" if sig else DASH

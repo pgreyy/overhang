@@ -2,7 +2,9 @@
 import math
 from ..levels import SEVERE, WATCH
 from .fmt import DASH, E, pct, ratio_txt, usd
-from .parts import DriverBadge, LevelBadge, Sparkline, SplitBar, StatCard, TxLink, icon
+from .parts import Carousel, DriverBadge, LevelBadge, Sparkline, SplitBar, StatCard, TxLink, icon
+
+FOLD = 20  # rows shown in the All tab before "Show all"
 
 
 def _funding(v):
@@ -18,7 +20,8 @@ def BoardRow(x, max_log):
     bar = (min(1.0, math.log10(max(r, 1)) / max_log) * 100) if r and max_log else 0
     side = x["down"] if x["thinner"] == "down" else x["up"]
     span = "" if x["full_day"] or x["change_h"] is None else f' title="over {x["change_h"]:.0f} hours"'
-    return f"""<tr class="row" data-level="{x['level']}" data-sol="{int(x['has_sol'])}" data-sym="{E(x['symbol'].lower())}" data-name="{E(x['cid'])}" data-ratio="{_num(r)}" data-chg="{_num(x['d_ratio'])}" data-oi="{_num(x['oi'])}" data-dep="{_num(x['used'])}" data-fund="{_num(x['funding'])}">
+    fold = " is-fold" if x["rank"] > FOLD else ""
+    return f"""<tr class="row{fold}" data-level="{x['level']}" data-sol="{int(x['has_sol'])}" data-sym="{E(x['symbol'].lower())}" data-name="{E(x['cid'])}" data-ratio="{_num(r)}" data-chg="{_num(x['d_ratio'])}" data-oi="{_num(x['oi'])}" data-dep="{_num(x['used'])}" data-fund="{_num(x['funding'])}">
 <td class="c-rank mono">{x['rank']}</td>
 <td class="c-tok"><a class="row-link" href="/token/{E(x['symbol'])}/"><span class="sym">{E(x['symbol'])}</span><span class="name">{E(x['cid'])}</span></a></td>
 <td class="c-lvl">{LevelBadge(x['level'])}</td>
@@ -54,6 +57,13 @@ def _rail(m):
 </aside>"""
 
 
+SRC_TH = (f'<th class="c-src" scope="col"><span class="th-tip"><button type="button" class="tip-btn" '
+          f'aria-expanded="false" aria-describedby="src-tip">Depth source{icon("info", "ic ic-s")}</button>'
+          f'<span class="tip-card" id="src-tip" role="tooltip"><span class="sw"><span class="k k-cex"></span>'
+          f'Exchange order books</span><span class="sw"><span class="k k-jup"></span>Jupiter quotes on Solana</span>'
+          f'<span class="tip-note">A fully dark bar means no Solana depth.</span></span></span></th>')
+
+
 def Board(m):
     toks = m["tokens"]
     c = m["counts"]
@@ -75,14 +85,16 @@ def Board(m):
     lr = m["latest_record"]
     rec_val = E(lr["symbol"]) if lr else DASH
     rec_line = f'<span class="mono">{ratio_txt(lr.get("ratio"))}</span> {TxLink(lr["signature"])}' if lr else "No records yet"
-    stats = (StatCard("Tokens tracked", str(len(toks)), tracked_line, badge)
-             + StatCard("Alerts", str(c["severe"] + c["watch"]),
-                        f'<span class="t-sev">{c["severe"]} Severe</span>, <span class="t-wat">{c["watch"]} Watch</span>')
-             + StatCard("Median ratio", ratio_txt(m["median"]), med_line)
-             + StatCard("Latest record", rec_val, rec_line)
-             + StatCard("Scorecard", f'{sc["scored"]} of {sc["recorded"]}',
-                        f'scored; {sc["f_hit"]} of {sc["f_n"]} moved over {sc["large"] * 100:.0f}%'))
+    stats = [StatCard("Tokens tracked", str(len(toks)), tracked_line, badge),
+             StatCard("Alerts", str(c["severe"] + c["watch"]),
+                        f'<span class="t-sev">{c["severe"]} Severe</span>, <span class="t-wat">{c["watch"]} Watch</span>'),
+             StatCard("Median ratio", ratio_txt(m["median"]), med_line),
+             StatCard("Latest record", rec_val, rec_line),
+             StatCard("Scorecard", f'{sc["scored"]} of {sc["recorded"]}',
+                        f'scored; {sc["f_hit"]} of {sc["f_n"]} moved over {sc["large"] * 100:.0f}%')]
     rows = "".join(BoardRow(x, max_log) for x in toks)
+    more = (f'<tr class="more-row"><td colspan="12"><button type="button" class="more-btn" id="fold-btn" '
+            f'aria-expanded="false" data-all="Show all {len(toks)}">Show all {len(toks)}</button></td></tr>') if len(toks) > FOLD else ""
     tabs = "".join(f'<button type="button" class="seg-b{" is-on" if k == "all" else ""}" data-level="{k}" '
                    f'aria-pressed="{"true" if k == "all" else "false"}">{w} <span class="mono">{n}</span></button>'
                    for k, w, n in [("all", "All", len(toks)), ("severe", "Severe", c["severe"]),
@@ -97,14 +109,14 @@ def Board(m):
 
     head = (th("c-rank", "#") + th("c-tok", "Token") + th("c-lvl", "Level") + th("c-ratio num", "Ratio", "ratio")
             + th("c-chg num", "24h change", "chg") + th("c-oi num", "Open interest", "oi")
-            + th("c-dep num", "Depth (2%)", "dep", "Thinner side") + th("c-src", "Depth source", None, "Exchanges and Jupiter, thinner side")
+            + th("c-dep num", "Depth (2%)", "dep", "Thinner side") + SRC_TH
             + th("c-why", "Why it moved") + th("c-fund num", "Funding", "fund", "Per 8 hours, weighted by open interest")
             + th("c-trend", "Trend") + th("c-rec", "Record"))
     return f"""<div class="title-row">
 <div><h1 class="h1">Board</h1><p class="lede">Leveraged bets on perpetual futures compared with spot liquidity, {len(toks)} tokens, updated hourly.</p></div>
 <div class="actions"><a class="btn" href="/scorecard/">Scorecard</a><a class="btn btn-primary" href="/method/#verify">Verify</a></div>
 </div>
-<section class="stats" aria-label="Summary">{stats}</section>
+{Carousel(stats, "Summary")}
 <div class="controls" role="group" aria-label="Filter tokens">
 <div class="seg" id="lv-tabs">{tabs}</div>
 <label class="field"><span class="field-l">Where depth is</span><select id="f-src" class="select">
@@ -112,10 +124,10 @@ def Board(m):
 <label class="field grow"><span class="sr">Filter tokens</span><input id="f-q" class="input" type="search" placeholder="Filter by symbol" autocomplete="off" spellcheck="false"></label>
 </div>
 <div class="board-grid">
-<div class="card table-card"><table class="tbl board" id="board">
+<div class="card table-card"><table class="tbl board is-folded" id="board">
 <caption class="sr">All tokens, sorted by ratio</caption>
 <thead><tr>{head}</tr></thead>
-<tbody>{rows}<tr class="empty" hidden><td colspan="12">No tokens match.</td></tr></tbody></table></div>
+<tbody>{rows}{more}<tr class="empty" hidden><td colspan="12">No tokens match.</td></tr></tbody></table></div>
 {_rail(m)}
 </div>
 <p class="legend">Watch from {WATCH:.0f}x. Severe from {SEVERE:.0f}x. Ratio = open interest divided by depth within 2%.</p>"""

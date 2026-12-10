@@ -1,8 +1,8 @@
-Fonts in this folder: Archivo, Chivo Mono and Space Grotesk (latin subsets, packaged by Fontsource).
+Fonts in this folder: Archivo, Chivo Mono and Fraunces (latin subsets, packaged by Fontsource).
 
 Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo) Archivo-Italic[wdth,wght].ttf: Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
 Copyright 2018 The Chivo Project Authors (https://github.com/Omnibus-Type/Chivo) ChivoMono-Italic[wght].ttf: Copyright 2018 The Chivo Project Authors (https://github.com/Omnibus-Type/Chivo)
-Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)
+Copyright 2020 The Fraunces Project Authors (github.com/undercasetype/Fraunces)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

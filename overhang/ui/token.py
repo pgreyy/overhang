@@ -2,8 +2,8 @@
 stress example and how this number was made."""
 import datetime as dt, json, math
 from ..levels import SEVERE, WATCH
-from .fmt import DASH, DISCLAIMER, E, RISK_LABEL, day, hhmm, pct, ratio_txt, usd, usd_full, when
-from .parts import DriverBadge, LevelBadge, SplitBar, TxLink, icon
+from .fmt import DASH, E, RISK_LABEL, day, day_short, pct, ratio_txt, usd, usd_full, when
+from .parts import DriverBadge, LevelBadge, Notice, SplitBar, TxLink, icon
 
 RANGES = [("24H", 24), ("7D", 24 * 7), ("14D", 24 * 14), ("30D", 24 * 30)]
 ASSUMPTIONS = [
@@ -116,15 +116,14 @@ def _why(x):
 def _record(x):
     rec = x["record"]
     if not rec:
-        return f'<p class="muted">No record. Records are written from {WATCH:.0f}x.</p>'
-    more = f'<p class="small muted">Latest of {x["n_records"]} records.</p>' if x["n_records"] > 1 else ""
-    conf = when(rec["confirmed"]) if rec["confirmed"] else "Pending"
-    return f"""<dl class="kv">
-<dt>Level</dt><dd>{LevelBadge(rec['level'])} <span class="mono">{ratio_txt(rec['ratio'])}</span></dd>
-<dt>Observed</dt><dd class="mono">{when(rec['observed'])}</dd>
-<dt>Calculated</dt><dd class="mono">{when(rec['calculated'])}</dd>
-<dt>Confirmed</dt><dd class="mono">{conf}</dd>
-<dt>Transaction</dt><dd class="txrow">{TxLink(rec['tx'], copy=True)}</dd></dl>{more}"""
+        return f'<p class="rec-line"><span class="rec-l">Record</span><span class="muted">No record. Records are written from {WATCH:.0f}x.</span></p>'
+    hm = lambda iso: _iso(iso).strftime("%H:%M") if iso else None
+    conf = hm(rec["confirmed"]) or "pending"
+    more = f'<span class="muted">latest of {x["n_records"]}</span>' if x["n_records"] > 1 else ""
+    return (f'<p class="rec-line"><span class="rec-l">Record</span>{LevelBadge(rec["level"])}'
+            f'<span>{ratio_txt(rec["ratio"])}</span>'
+            f'<span>{day_short(rec["observed"])}: observed {hm(rec["observed"])}, calculated {hm(rec["calculated"]) or DASH}, '
+            f'confirmed {conf} UTC</span><span class="txrow">{TxLink(rec["tx"], copy=True)}</span>{more}</p>')
 
 
 def _risk(x, m):
@@ -132,12 +131,12 @@ def _risk(x, m):
         return ""
     s = m["score"]
     small = s["f_n"] < s["min_sample"]
-    note = (f'<span class="badge lv-watch">Not enough data yet</span> <span class="small muted">'
-            f'{s["f_n"]} scored, {s["min_sample"]} needed</span>') if small else ""
-    return (f'<div class="risk"><p class="risk-h">{RISK_LABEL}</p>'
-            f'<p>Scorecard: <span class="mono">{s["f_hit"]} of {s["f_n"]}</span> flagged tokens moved over '
-            f'{s["large"] * 100:.0f}% within 24 hours. {note}</p>'
-            f'<p class="disclaimer">{DISCLAIMER}</p></div>')
+    badge = '<span class="badge lv-watch">Not enough data yet</span>' if small else ""
+    second = f'<p class="risk-2">{s["f_n"]} scored, {s["min_sample"]} needed</p>' if small else ""
+    body = (f'<p class="risk-1"><span class="risk-h">{RISK_LABEL}</span>'
+            f'<span>Scorecard: {s["f_hit"]} of {s["f_n"]} flagged tokens moved over {s["large"] * 100:.0f}% within '
+            f'24 hours.</span>{badge}</p>{second}')
+    return Notice("risk", body, "risk-strip", "move risk notice")
 
 
 def _depth(x):
@@ -239,14 +238,14 @@ def TokenPage(x, m):
 <section class="card tok-head">
 <div class="z z-main">
 <div class="tok-id"><h1 class="h1">{E(x['symbol'])}</h1><span class="name">{E(x['cid'])}</span>{LevelBadge(x['level'])}</div>
-<p class="hero mono">{ratio_txt(x['ratio'])}</p>
-<dl class="kv"><dt>Open interest</dt><dd class="mono">{usd_full(x['oi'])}</dd>
-<dt>Depth (2%)</dt><dd class="mono">{usd_full(x['used'])} <span class="muted">{'downside' if x['thinner'] == 'down' else 'upside'}</span></dd></dl>
-{_risk(x, m)}
+<p class="hero">{ratio_txt(x['ratio'])}</p>
+<dl class="kv"><dt>Open interest</dt><dd>{usd_full(x['oi'])}</dd>
+<dt>Depth (2%)</dt><dd>{usd_full(x['used'])} <span class="muted">{'downside' if x['thinner'] == 'down' else 'upside'}</span></dd></dl>
 </div>
-<div class="z z-why"><h2 class="h2">Why it moved</h2>{_why(x)}
-<p class="small">Funding <span class="mono">{fund}</span></p></div>
-<div class="z z-rec"><h2 class="h2">Record</h2>{_record(x)}</div>
+<div class="z z-side"><h2 class="h2">Why it moved</h2>{_why(x)}
+<p class="small">Funding {fund}</p>
+{_record(x)}</div>
+{_risk(x, m)}
 </section>
 <section class="card chart-card"><h2 class="h2">History</h2>{_charts(x)}</section>
 <div class="two">{_depth(x)}{_stress(x)}</div>

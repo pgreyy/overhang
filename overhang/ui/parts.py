@@ -19,6 +19,7 @@ _PATHS = {
     "clock": '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
     "sort": '<path d="M8 10l4-4 4 4M8 14l4 4 4-4"/>',
     "close": '<path d="M6 6l12 12M18 6L6 18"/>',
+    "info": '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.2"/>',
 }
 
 
@@ -75,3 +76,25 @@ def TxLink(sig, copy=False):
 def StatCard(label, value, line, badge=""):
     return (f'<div class="card stat"><div class="stat-top"><span class="stat-label">{label}</span>{badge}</div>'
             f'<div class="stat-value mono">{value}</div><div class="stat-line">{line}</div></div>')
+
+
+NOTICE_KEYS = ("stale", "sample", "risk")
+
+
+def Notice(key, body, cls="", label="notice"):
+    """A notice with a close button; once closed, a small i button in the same spot reopens it.
+    The closed state is remembered in localStorage and applied by a class on <html> before first paint."""
+    return (f'<div class="notice {cls}" data-notice="{key}"><div class="notice-body">{body}</div>'
+            f'<button type="button" class="notice-x" data-dismiss="{key}" title="Close">{icon("close")}'
+            f'<span class="sr">Close {label}</span></button>'
+            f'<button type="button" class="notice-i" data-reopen="{key}" title="Show {label}">{icon("info")}'
+            f'<span class="sr">Show {label}</span></button></div>')
+
+
+def Carousel(cards, label):
+    """One row of stat cards. CSS container queries set how many show (one per 300px); app.js slides the row
+    when there are more cards than fit. The dots row keeps its height whether shown or not."""
+    dots = "".join(f'<button type="button" class="car-dot" data-i="{i}"><span class="sr">Card {i + 1} of {len(cards)}</span></button>'
+                   for i in range(len(cards)))
+    return (f'<section class="car" aria-label="{label}" aria-roledescription="carousel"><div class="car-vp">'
+            f'<div class="car-track">{"".join(cards)}</div></div><div class="car-dots">{dots}</div></section>')
