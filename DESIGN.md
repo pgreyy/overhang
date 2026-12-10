@@ -17,7 +17,8 @@ variables. There is one theme for now, structured so a dark theme can be added b
 
 ## Type
 
-- Wordmark: lowercase "overhang" in Fraunces 600 italic, 17px on phones and 20px from 768px, in the header and the
+- Wordmark: lowercase "overhang" in Syne 800, slanted with skewX(-12deg) from the bottom left
+  (Syne has no italic), 17px on phones and 20px from 768px, in the header and the
   footer. Running text and page titles keep the normal name, Overhang.
 - Interface and text: Archivo. Body 14px (15px from 1280px wide), labels 13px, captions 12px, never under 11px.
   Page titles 24px on phones and 28px from 768px; section headings 18px.

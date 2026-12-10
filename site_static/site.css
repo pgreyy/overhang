@@ -100,7 +100,7 @@ img, svg { display: block; }
 .brand { display: inline-flex; align-items: center; gap: var(--s2); color: var(--ink); justify-self: start; }
 .brand:hover { text-decoration: none; }
 .mark { width: 22px; height: 22px; }
-.wordmark { font: italic 600 var(--fs-brand)/1 var(--font-brand); letter-spacing: 0; padding-bottom: 2px; }
+.wordmark { display: inline-block; font: 800 var(--fs-brand)/1 var(--font-brand); letter-spacing: 0; padding: 0 0.25em 2px 0; transform: skewX(-12deg); transform-origin: bottom left; }
 .nav { display: none; }
 .nav-track { position: relative; display: flex; align-items: center; height: var(--hdr-h); }
 .nav-item {

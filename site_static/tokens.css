@@ -7,7 +7,7 @@
 @font-face { font-family: "Chivo Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url(/fonts/chivo-mono-latin-500-normal.woff2) format("woff2"); }
 @font-face { font-family: "Chivo Mono"; font-style: normal; font-weight: 600; font-display: swap; src: url(/fonts/chivo-mono-latin-600-normal.woff2) format("woff2"); }
 @font-face { font-family: "Chivo Mono"; font-style: normal; font-weight: 700; font-display: swap; src: url(/fonts/chivo-mono-latin-700-normal.woff2) format("woff2"); }
-@font-face { font-family: "Fraunces"; font-style: italic; font-weight: 600; font-display: swap; src: url(/fonts/fraunces-latin-600-italic.woff2) format("woff2"); }
+@font-face { font-family: "Syne"; font-style: normal; font-weight: 800; font-display: swap; src: url(/fonts/syne-latin-800-normal.woff2) format("woff2"); }
 
 :root {
   /* colour */
@@ -39,7 +39,7 @@
   /* type */
   --font-ui: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "Chivo Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
-  --font-brand: "Fraunces", Georgia, serif;
+  --font-brand: "Syne", "Archivo", sans-serif;
   --fs-body: 14px;
   --fs-ui: 13px;
   --fs-cell: 13px;

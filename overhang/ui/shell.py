@@ -4,7 +4,7 @@ import json
 from .fmt import DISCLAIMER, E, NAME, REPO_URL, SITE_URL, hhmm, ratio_txt
 from .parts import MARK, NOTICE_KEYS, LevelBadge, Notice, icon
 
-ASSET_V = "5"
+ASSET_V = "6"
 HEAD_JS = ("<script>(function(d){d.classList.add('js');try{var k=[%s];for(var i=0;i<k.length;i++)"
            "if(localStorage.getItem('ov-notice-'+k[i])==='closed')d.classList.add('nd-'+k[i]);}catch(e){}})"
            "(document.documentElement)</script>") % ",".join("'%s'" % k for k in NOTICE_KEYS)
@@ -84,7 +84,7 @@ def Layout(m, title, desc, path, body, active, extra_head=""):
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/archivo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/chivo-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/fraunces-latin-600-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/syne-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 {HEAD_JS}
 <link rel="stylesheet" href="/tokens.css?v={ASSET_V}">
 <link rel="stylesheet" href="/site.css?v={ASSET_V}">
