@@ -8,13 +8,28 @@ record on Solana devnet each time a token rises into a warning level.
 
 Data provided by [CoinGecko](https://www.coingecko.com).
 
+## The label: "Elevated move risk (24h)"
+
+Tokens at Watch (25x) or above carry the label **"Elevated move risk (24h)"**. It claims that a large move in either
+direction is more likely than usual over the next 24 hours. It never claims a direction, a fall, or a time. Next to
+it the site shows the scorecard hit rate for flagged and unflagged tokens with the sample size, and "not enough
+data yet" until 30 warnings have been scored.
+
+Every page carries this disclaimer:
+
+> A fragility signal from partial data, not a forecast of direction or timing. Not financial advice.
+
+The full method and the provisional thresholds are in [METHOD.md](METHOD.md), the same text as the live
+[method page](https://overhang.greyy.cc/method.html). The site's design system (tokens, components, states) is in
+[DESIGN.md](DESIGN.md).
+
 ## Screenshots
 
-<!-- Add 2 to 4 screenshots here, for example:
+Board, token page and scorecard, taken from the live site on 2026-12-10.
+
 ![Board](docs/board.png)
 ![Token page](docs/token.png)
 ![Scorecard](docs/scorecard.png)
--->
 
 ## What you see
 
@@ -27,6 +42,26 @@ Data provided by [CoinGecko](https://www.coingecko.com).
   hourly observations, the change in depth, the median move of unflagged tokens, misses (unflagged tokens that
   moved 20% or more) and the sample size.
 - **Status:** every page shows the last complete snapshot time, and a stale banner when it is more than 2 hours old.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  CG["CoinGecko Pro API<br/>open interest, funding,<br/>spot depth, trust"] --> C
+  EX["Exchange APIs<br/>funding intervals"] --> C
+  J["Jupiter quote API<br/>Solana depth"] --> C
+  C["overhang/collect.py<br/>hourly run"] --> S[("data/snapshots<br/>one gzip JSON per hour<br/>+ runs.log")]
+  S --> W["overhang/warn.py<br/>level crossings"]
+  W --> M["overhang/memo.mjs"] --> D["Solana devnet<br/>Memo program"]
+  W --> WJ[("data/warnings.jsonl")]
+  S --> B["overhang/site.py<br/>+ overhang/ui units"]
+  WJ --> B
+  B --> H["static HTML<br/>build/site"] --> SV["overhang/serve.py<br/>localhost"] --> T["Cloudflare tunnel<br/>overhang.greyy.cc"]
+  S --> V["scripts/verify.py<br/>recompute ratios and levels"]
+```
+
+On the server a systemd timer runs collect, then warn, then site, at five past every hour
+([deploy/systemd/](deploy/systemd/)). Snapshots and records are never rewritten.
 
 ## How the CoinGecko API is used
 
@@ -61,6 +96,8 @@ CoinGecko has no history of open interest, so Overhang keeps its own: one snapsh
 
 ## Method
 
+Short version below; the full text is in [METHOD.md](METHOD.md).
+
 - **Tokens:** coins whose main chain is Solana (plus RENDER, which has a Solana mint but is filed under Ethereum)
   with a perpetual on Binance, Bybit or Gate. Stablecoins, wrapped and bridged copies, liquid staking tokens and
   tokenized stocks or metals are skipped.
@@ -79,6 +116,31 @@ CoinGecko has no history of open interest, so Overhang keeps its own: one snapsh
   a skipped-run counter. A run is complete only if all three open interest sources, the coin list and trust scores
   loaded, spot tickers loaded for at least 95% of tokens and Jupiter answered for at least 90%. Incomplete runs are
   saved and labelled, never used for the board or for records.
+
+## Claims and how to check them
+
+[scripts/verify.py](scripts/verify.py) reads one saved snapshot, recomputes open interest, both depth sides, the
+ratio, the core ratio and the level for every token from the raw saved inputs, and prints saved against recomputed
+values. It exits with 0 when everything matches and 1 when anything differs.
+
+```sh
+python3 scripts/verify.py data/snapshots/YYYY/MM/DD/FILE.json.gz            # every token
+python3 scripts/verify.py data/snapshots/YYYY/MM/DD/FILE.json.gz --token ARX
+```
+
+| Claim | Where it is made (code) and shown (data, site) | How to verify |
+| --- | --- | --- |
+| Ratio = one-sided open interest / thinner side of 2% depth | [overhang/collect.py](overhang/collect.py) writes `ratio`, `oi_usd`, `depth_up_usd`, `depth_down_usd` to each snapshot row; board and token page | `verify.py`: "saved ratio" vs "recomputed" |
+| Open interest is CoinGecko's one-sided figure summed over Binance, Bybit and Gate | [overhang/collect.py](overhang/collect.py); `perps` list in each snapshot row; token page "How this number was made" | `verify.py` sums `perps[].oi_usd` and compares with `oi_usd` |
+| Core ratio uses only trust 9 or 10 venues plus Solana | [overhang/collect.py](overhang/collect.py); `ratio_core` and `cex[venue].trust` in the snapshot; board and token page | `verify.py`: "saved core" vs "recomputed" |
+| Levels: Watch 25x, Severe 100x (provisional) | `WATCH`, `SEVERE` in [overhang/levels.py](overhang/levels.py); level chip on board and token page; [METHOD.md](METHOD.md) | `verify.py`: "saved level" vs "recomputed" |
+| Under $1,000 of depth is "no depth" and never flagged | `NO_DEPTH_USD` in [overhang/levels.py](overhang/levels.py); "No depth" chip | `verify.py` level column shows `no depth` |
+| Incomplete runs are not used for the board or for records | `run_complete` in [overhang/levels.py](overhang/levels.py), fail-closed check in [overhang/warn.py](overhang/warn.py); `run.complete` in each snapshot and `complete` or `INCOMPLETE` in `data/runs.log` | `verify.py` prints the snapshot's `complete` flag; compare with the snapshot time on the board |
+| "Elevated move risk (24h)" appears only at Watch or above | [overhang/ui/board.py](overhang/ui/board.py), [overhang/ui/token_header.py](overhang/ui/token_header.py), label text in [overhang/ui/fmt.py](overhang/ui/fmt.py) | `verify.py` level for the token is `watch` or `severe` |
+| Hit rate for flagged vs unflagged tokens, with sample size; "not enough data yet" under 30 | `hit_rates`, `MIN_SAMPLE`, `LARGE_MOVE` in [overhang/sitedata.py](overhang/sitedata.py); `hit_text` in [overhang/site.py](overhang/site.py); scorecard page and token pages | Not covered by `verify.py`. Recompute from the saved snapshots and `data/warnings.jsonl` |
+| Each rise into Watch or Severe is recorded on Solana devnet, once per 24 hours per token and level | [overhang/warn.py](overhang/warn.py), [overhang/memo.mjs](overhang/memo.mjs); `data/warnings.jsonl`; token page "Level changes" with explorer links | Open the transaction on the devnet explorer, read the memo, then run `verify.py FILE --token SYM` on the snapshot named in the memo |
+| Stale banner when the last complete snapshot is over 2 hours old | `STALE_H` in [overhang/sitedata.py](overhang/sitedata.py), [overhang/ui/stale_banner.py](overhang/ui/stale_banner.py); every page | Not covered by `verify.py`. Compare the page's snapshot time with the clock |
+| Crowd lean: OI-weighted funding per 8 hours against 0.01%, None within 0.002% | `lean` in [overhang/collect.py](overhang/collect.py); `lean` and per-perp funding in the snapshot; board and token page | Not covered by `verify.py`. Recompute from the `perps` funding fields in the snapshot |
 
 ## Limits
 
