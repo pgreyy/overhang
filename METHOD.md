@@ -1,7 +1,7 @@
 # Overhang method and limits
 
-This file states the same method as the live page at https://overhang.greyy.cc/method.html. The page is built
-from [overhang/ui/method_panel.py](overhang/ui/method_panel.py), and the thresholds come from
+This file states the same method as the live page at https://overhang.greyy.cc/method/. The page is built
+from [overhang/ui/method.py](overhang/ui/method.py), and the thresholds come from
 [overhang/levels.py](overhang/levels.py).
 
 Overhang compares two different quantities: perpetual futures open interest, and the spot money needed to move the
@@ -79,11 +79,12 @@ as a memo (token, level, ratio, snapshot time). The same token and level is not 
 Re-entries and recoveries are shown on the site only. Each record keeps three times: when the data was observed,
 when the crossing was calculated, and the block time it was confirmed.
 
-## Crowd lean
+## Funding
 
 Funding is what one side of a perpetual pays the other. Each exchange has a default (0.01% per 8 hours). Every
-market is converted to an 8 hour basis with its own payment interval, weighted by open interest, and shown as Up
-when the rate is above the default, Down when below, and None within 0.002%.
+market is converted to an 8 hour basis with its own payment interval and weighted by open interest. The site shows
+that weighted rate per 8 hours. Each snapshot also stores a lean (Up above the default, Down below, None within
+0.002%) for anyone reading the raw file.
 
 ## Corrections
 
@@ -93,7 +94,8 @@ described here and on the method page; older snapshots keep their version so the
 
 ## Check it yourself
 
-Each token page has a "How this number was made" panel built from the saved snapshot.
+Each token page has a "How this number was made" section built from the saved snapshot. The method page
+links the latest complete snapshot for download and recomputes any token's ratio in the browser from that file.
 [scripts/verify.py](scripts/verify.py) recomputes every ratio, core ratio and level from a saved snapshot and
 exits with 1 if anything differs.
 

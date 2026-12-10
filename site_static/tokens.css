@@ -1,84 +1,79 @@
-/* Overhang tokens: primitive -> semantic -> component. Components use only var(--ov-*) semantic or component names. */
+/* Overhang design tokens. Light theme. Every colour, size and timing lives here; site.css uses only these. */
+@font-face { font-family: "Archivo"; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/archivo-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Archivo"; font-style: normal; font-weight: 500; font-display: swap; src: url(/fonts/archivo-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "Archivo"; font-style: normal; font-weight: 600; font-display: swap; src: url(/fonts/archivo-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Archivo"; font-style: normal; font-weight: 700; font-display: swap; src: url(/fonts/archivo-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: "Chivo Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/chivo-mono-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Chivo Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url(/fonts/chivo-mono-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "Chivo Mono"; font-style: normal; font-weight: 600; font-display: swap; src: url(/fonts/chivo-mono-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Chivo Mono"; font-style: normal; font-weight: 700; font-display: swap; src: url(/fonts/chivo-mono-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 600; font-display: swap; src: url(/fonts/space-grotesk-latin-600-normal.woff2) format("woff2"); }
 
 :root {
-  /* 1. Primitive */
-  --p-gray-950: #0B0E12;
-  --p-gray-900: #11151B;
-  --p-gray-800: #1D232C;
-  --p-gray-750: #262D37;
-  --p-gray-500: #6B7684;
-  --p-gray-400: #9AA4B2;
-  --p-gray-300: #B4BCC8;
-  --p-gray-200: #D5DAE1;
-  --p-gray-100: #ECEFF3;
-  --p-blue-400: #5BB5E6;
-  --p-blue-300: #8FD0F2;
-  --p-blue-950: #06222F;
-  --p-amber-500: 229 169 59;
-  --p-amber-300: #F2C46D;
-  --p-red-500: 240 100 90;
-  --p-red-300: #FF9A90;
-  --p-slate-500: 91 101 115;
+  /* colour */
+  --canvas: #F8F9FA;
+  --surface: #FFFFFF;
+  --muted: #F1F3F5;
+  --ink: #0F172A;
+  --slate: #475569;
+  --hairline: #E2E8F0;
+  --hairline-strong: #CBD5E1;
+  --severe: #DC2626;
+  --severe-text: #B91C1C;
+  --watch: #D97706;
+  --watch-text: #B45309;
+  --normal: #059669;
+  --normal-text: #047857;
+  --accent: #1D4ED8;
+  --severe-tint: #FEF2F2; --severe-line: #FECACA;
+  --watch-tint: #FFFBEB; --watch-line: #FDE68A;
+  --normal-tint: #ECFDF5; --normal-line: #A7F3D0;
+  --accent-tint: #EFF6FF; --accent-line: #BFDBFE;
+  --banner-bg: #FFFBEB; --banner-line: #FCD34D; --banner-text: #78350F;
+  --select-bg: #DBEAFE; --select-text: #1E3A8A;
+  --row-hover: #F8FAFC;
+  --pill: rgba(15, 23, 42, .06);
+  --footer-glow: rgba(29, 78, 216, .04);
+  --shadow-float: 0 10px 28px -6px rgba(15, 23, 42, .09), 0 4px 10px -4px rgba(15, 23, 42, .04);
 
-  --p-font-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --p-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --p-space-1: 4px; --p-space-2: 8px; --p-space-3: 12px; --p-space-4: 16px; --p-space-6: 24px; --p-space-8: 32px;
-  --p-radius-1: 6px; --p-radius-2: 10px;
-  --p-dur-fast: 120ms;
+  /* type */
+  --font-ui: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Chivo Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-brand: "Space Grotesk", var(--font-ui);
+  --fs-body: 14px;
+  --fs-ui: 13px;
+  --fs-cell: 13px;
+  --fs-small: 12px;
+  --fs-min: 11px;
+  --fs-h2: 18px;
+  --fs-h1: 24px;
+  --fs-kpi: 22px;
+  --fs-hero: 30px;
+  --fs-brand: 17px;
+  --lh-body: 1.5;
+  --lh-tight: 1.25;
 
-  /* 2. Semantic */
-  --ov-ground: var(--p-gray-950);
-  --ov-surface: var(--p-gray-900);
-  --ov-raised: var(--p-gray-800);
-  --ov-line: var(--p-gray-750);
-  --ov-line-strong: var(--p-gray-500);
-  --ov-text-strong: var(--p-gray-100);
-  --ov-text: var(--p-gray-200);
-  --ov-text-muted: var(--p-gray-400);
-  --ov-accent: var(--p-blue-400);
-  --ov-on-accent: var(--p-blue-950);
-  --ov-focus: var(--p-blue-300);
-  --ov-watch-text: var(--p-amber-300);
-  --ov-watch-fill: rgb(var(--p-amber-500) / .16);
-  --ov-severe-text: var(--p-red-300);
-  --ov-severe-fill: rgb(var(--p-red-500) / .16);
-  --ov-neutral-text: var(--p-gray-300);
-  --ov-neutral-fill: rgb(var(--p-slate-500) / .25);
-  --ov-font-sans: var(--p-font-sans);
-  --ov-font-data: var(--p-font-mono);
-  --ov-gap: var(--p-space-2);
-  --ov-pad-row: var(--p-space-3);
-  --ov-pad-panel: var(--p-space-4);
-  --ov-gap-section: var(--p-space-8);
-  --ov-radius-control: var(--p-radius-1);
-  --ov-radius-panel: var(--p-radius-2);
+  /* spacing and shape */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+  --r-card: 8px; --r-ctl: 6px; --r-badge: 4px;
+  --card-pad: 16px;
+  --ctl-h: 32px;
+  --row-h: 48px;
+  --hdr-h: 56px;
+  --tab-h: 56px;
+  --container: 2464px;
+  --gutter: 16px;
+  --rail: 340px;
 
-  /* 3. Component */
-  --board-row-bg: var(--ov-surface);
-  --board-row-bg-hover: var(--ov-raised);
-  --board-head-text: var(--ov-text-muted);
-  --chip-watch-bg: var(--ov-watch-fill);
-  --chip-watch-fg: var(--ov-watch-text);
-  --chip-severe-bg: var(--ov-severe-fill);
-  --chip-severe-fg: var(--ov-severe-text);
-  --chip-neutral-bg: var(--ov-neutral-fill);
-  --chip-neutral-fg: var(--ov-neutral-text);
-  --btn-primary-bg: var(--ov-accent);
-  --btn-primary-fg: var(--ov-on-accent);
-  --field-border: var(--ov-line-strong);
-  --panel-bg: var(--ov-surface);
-  --panel-border: var(--ov-line);
-  --stress-border: var(--ov-line-strong); /* dashed, marks the box as hypothetical */
+  /* motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-glide: 240ms;
+  --t-fade: 160ms;
+  --t-hover: 120ms;
 }
-
-*,*::before,*::after { box-sizing: border-box; }
-html { color-scheme: dark; -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--ov-ground); color: var(--ov-text); font: 400 1rem/1.5 var(--ov-font-sans); min-height: 100vh; }
-@supports (min-height: 100dvh) { body { min-height: 100dvh; } }
-h1,h2,h3 { color: var(--ov-text-strong); text-wrap: balance; margin: 0; }
-p { text-wrap: pretty; }
-a { color: var(--ov-accent); text-underline-offset: 3px; }
-:focus-visible { outline: 2px solid var(--ov-focus); outline-offset: 2px; }
-.num { font-family: var(--ov-font-data); font-variant-numeric: tabular-nums; text-align: right; }
-
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+@media (min-width: 480px) { :root { --gutter: 24px; } }
+@media (min-width: 768px) { :root { --gutter: 32px; --fs-h1: 28px; --fs-hero: 34px; } }
+@media (min-width: 1280px) { :root { --gutter: 48px; --fs-body: 15px; --card-pad: 20px; } }
+@media (min-width: 1920px) { :root { --rail: 400px; } }
+@media (pointer: coarse) { :root { --ctl-h: 36px; } }
+@media (prefers-reduced-motion: reduce) { :root { --t-glide: 0ms; --t-fade: 0ms; --t-hover: 0ms; } }

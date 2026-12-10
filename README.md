@@ -12,28 +12,27 @@ Data provided by [CoinGecko](https://www.coingecko.com).
 1. Open https://overhang.greyy.cc. The **Board** lists every tracked token, thinnest first: open interest, the
    spot money needed to move the price 2% on each side, the ratio between them, and a level chip (Watch or
    Severe). Tokens at Watch or above carry the label **"Elevated move risk (24h)"**.
-2. Click any Severe token, for example FIGHT. The token page shows:
-   - downside and upside depth separately, and which side the ratio uses;
-   - "What changed" over the last 24 hours (open interest, depth, both or neither);
-   - "How this number was made": every venue and Jupiter figure that went into the ratio;
-   - the **Illustrative stress scenario**, in a dashed box with its assumptions listed;
-   - ratio history since the first hourly snapshot;
-   - "Level changes", each with a link to its devnet transaction.
-3. Click a devnet link. The Solana Explorer shows the memo `overhang|TOKEN|LEVEL|RATIO|SNAPSHOT_TIME`.
+2. Click any Severe token, for example FIGHT (https://overhang.greyy.cc/token/FIGHT/). The token page shows:
+   - the ratio, open interest and depth, and the **"Elevated move risk (24h)"** box with the scorecard result;
+   - "Why it moved" over the last 24 hours (open interest, depth, both or neither);
+   - "Record": the devnet transaction with its observed, calculated and confirmed times;
+   - the ratio history chart since the first hourly snapshot;
+   - "Depth within 2%" per side, and the **Stress example** with its assumptions;
+   - "How this number was made": every exchange and Jupiter figure that went into the ratio.
+3. Click a record link. The Solana Explorer shows the memo `overhang|TOKEN|LEVEL|RATIO|SNAPSHOT_TIME`.
 4. Open **Scorecard** for what happened after each warning, with the sample size, and **Method** for the full
    rules (also in [METHOD.md](METHOD.md)).
-5. Verify the numbers yourself. Raw snapshots are not in this repo, so take one with your own CoinGecko Pro key
-   and recompute it:
+5. Verify the numbers yourself. The Method page links the latest complete snapshot for download and can
+   recompute any token's ratio in your browser. With the downloaded file:
 
    ```sh
-   cp .env.example .env                 # put your CoinGecko Pro key in .env
-   python3 -m overhang.collect          # one snapshot, about 30 minutes (Jupiter pacing)
-   python3 scripts/verify.py data/snapshots/YYYY/MM/DD/FILE.json.gz
+   python3 scripts/verify.py FILE.json.gz --token FIGHT
    ```
 
    `verify.py` recomputes open interest, both depth sides, the ratio, the core ratio and the level for every
    token from the raw inputs saved in the snapshot, prints saved against recomputed values, and exits with 1 if
-   anything differs.
+   anything differs. To take your own snapshot instead, put a CoinGecko Pro key in `.env` and run
+   `python3 -m overhang.collect` (about 30 minutes, Jupiter pacing).
 
 Every page carries this disclaimer: *A fragility signal from partial data, not a forecast of direction or timing.
 Not financial advice.* The label claims that a large move in either direction is more likely than usual over the
@@ -43,7 +42,7 @@ next 24 hours. It never claims a direction or a time.
 ![Token page](docs/token.png)
 ![Scorecard](docs/scorecard.png)
 
-Screenshots taken from the live site on 2026-12-10.
+Screenshots of the board, a token page and the scorecard, taken on 2026-12-10.
 
 ## Who it is for
 
@@ -112,11 +111,11 @@ Evidence checked against the live site on 2026-12-10 (snapshot 10:05 UTC, run `d
 | Levels: Watch 25x, Severe 100x (provisional) | `WATCH`, `SEVERE` in [overhang/levels.py](overhang/levels.py); live board reads "thresholds 25x and 100x, provisional" | `verify.py`: "saved level" against "recomputed" |
 | Under $1,000 of depth on the thinner side is "no depth", never flagged | `NO_DEPTH_USD` in [overhang/levels.py](overhang/levels.py) | `verify.py` level column shows `no depth` |
 | Incomplete runs are not used for the board or for stamps | `run_complete` in [overhang/levels.py](overhang/levels.py), fail-closed check in [overhang/warn.py](overhang/warn.py); `run.complete` in each snapshot and in `data/runs.log` | `verify.py` prints the snapshot's `complete` flag |
-| "Elevated move risk (24h)" appears only at Watch or above | [overhang/ui/board.py](overhang/ui/board.py), [overhang/ui/token_header.py](overhang/ui/token_header.py), text in [overhang/ui/fmt.py](overhang/ui/fmt.py) | `verify.py` level for that token is `watch` or `severe` |
+| "Elevated move risk (24h)" appears only at Watch or above | [overhang/ui/board.py](overhang/ui/board.py), [overhang/ui/token.py](overhang/ui/token.py), text in [overhang/ui/fmt.py](overhang/ui/fmt.py) | `verify.py` level for that token is `watch` or `severe` |
 | Hit rate for flagged and unflagged tokens, with sample size; "not enough data yet" under 30 scored warnings | `hit_rates`, `MIN_SAMPLE`, `LARGE_MOVE` in [overhang/sitedata.py](overhang/sitedata.py); on 2026-12-10: 21 warnings recorded, 5 scored, flagged 0 of 5, unflagged 4 of 148 | Not covered by `verify.py`. Recompute from saved snapshots and `data/warnings.jsonl` |
 | Each rise into Watch or Severe is stamped on devnet, once per 24 hours per token and level | [overhang/warn.py](overhang/warn.py), [overhang/memo.mjs](overhang/memo.mjs); `data/warnings.jsonl` | Explorer: BAN Severe 162.8x, snapshot 2026-12-09 08:25 UTC, [5XjiPPcA...](https://explorer.solana.com/tx/5XjiPPcArhTiqDwRc9j3HQHToQR76azqRabYyVekLvdCMPMx4CWhVcAFCA1FP1s4RNRXJTe8nFoHRikBHNRsHVFD?cluster=devnet); AVA Severe 101.3x, snapshot 2026-12-09 09:05 UTC, [3sV656oB...](https://explorer.solana.com/tx/3sV656oBjzzME8FUGYHDjJ3CNz5aSDJ2iQWTJ4E3nrHAv27qghTY3H7J2P1dwupgq1JvsuJEtxpbnru8THFJAua5?cluster=devnet) |
-| Stale banner when the last complete snapshot is over 2 hours old | `STALE_H` in [overhang/sitedata.py](overhang/sitedata.py), [overhang/ui/stale_banner.py](overhang/ui/stale_banner.py) | Not covered by `verify.py`. Compare the snapshot time on any page with the clock |
-| Crowd lean: OI-weighted funding per 8 hours against 0.01%, None within 0.002% | `lean` in [overhang/collect.py](overhang/collect.py); `lean` and `perps[].funding_8h_pct` in the snapshot | Not covered by `verify.py`. Recompute from `perps[].funding_8h_pct` |
+| Stale banner when the last complete snapshot is over 2 hours old | `STALE_H` in [overhang/sitedata.py](overhang/sitedata.py), [overhang/ui/shell.py](overhang/ui/shell.py), [site_static/app.js](site_static/app.js) | Not covered by `verify.py`. Compare the snapshot time on any page with the clock |
+| Funding: OI-weighted rate per 8 hours (the snapshot also stores a lean against 0.01%, None within 0.002%) | `lean` in [overhang/collect.py](overhang/collect.py); `funding_8h_pct`, `lean` and `perps[].funding_8h_pct` in the snapshot | Not covered by `verify.py`. Recompute from `perps[].funding_8h_pct` |
 | 66 tokens tracked | live board on 2026-12-10: "66 Solana tokens with perpetual futures on Binance, Bybit and Gate" | `verify.py` lists one line per token |
 
 ## Architecture
@@ -130,7 +129,7 @@ flowchart LR
   S --> W["overhang/warn.py<br/>level crossings"]
   W --> M["overhang/memo.mjs"] --> D["Solana devnet<br/>Memo program"]
   W --> WJ[("data/warnings.jsonl")]
-  S --> B["overhang/site.py<br/>+ overhang/ui units"]
+  S --> B["overhang/site.py<br/>overhang/view.py + overhang/ui"]
   WJ --> B
   B --> H["static HTML<br/>build/site"] --> SV["overhang/serve.py<br/>localhost"] --> T["Cloudflare tunnel<br/>overhang.greyy.cc"]
   S --> V["scripts/verify.py<br/>recompute ratios and levels"]
@@ -155,7 +154,7 @@ system is in [DESIGN.md](DESIGN.md).
   does not say a price will move, which way, or how far.
 - **Partial depth.** Depth covers CoinGecko exchanges plus Jupiter; summed depth is market-wide, and one trader
   cannot hit every venue at once. Some small exchanges report very deep books, so the core ratio is shown too.
-- **Illustrative stress scenario.** It does not model exchange margin rules.
+- **Stress example.** An illustration with fixed assumptions; it does not model exchange margin rules.
 - Not financial advice.
 
 Full rules: [METHOD.md](METHOD.md).
