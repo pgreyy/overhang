@@ -4,8 +4,9 @@ import json
 from .fmt import DISCLAIMER, E, NAME, REPO_URL, SITE_URL, hhmm, ratio_txt
 from .parts import MARK, NOTICE_KEYS, LevelBadge, Notice, icon
 
-ASSET_V = "7"
-HEAD_JS = ("<script>(function(d){d.classList.add('js');try{var k=[%s];for(var i=0;i<k.length;i++)"
+ASSET_V = "8"
+HEAD_JS = ("<script>(function(d){d.classList.add('js');try{var t=localStorage.getItem('ov-theme');"
+           "if(t==='light'||t==='dark')d.setAttribute('data-theme',t);}catch(e){}try{var k=[%s];for(var i=0;i<k.length;i++)"
            "if(localStorage.getItem('ov-notice-'+k[i])==='closed')d.classList.add('nd-'+k[i]);}catch(e){}})"
            "(document.documentElement)</script>") % ",".join("'%s'" % k for k in NOTICE_KEYS)
 
@@ -61,14 +62,14 @@ def Layout(m, title, desc, path, body, active, extra_head=""):
     stale = m["stale_build"]
     status_txt = (f"Data is old. Showing last full update at {upd}" if stale else f"Data complete. Updated {upd}")
     return f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{E(title)}</title>
 <meta name="description" content="{E(desc)}">
 <link rel="canonical" href="{url}">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#0B0F14">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{NAME}">
 <meta property="og:title" content="{E(title)}">
@@ -140,5 +141,6 @@ def Footer(top):
 </div>
 <div class="fbar"><p>&copy; 2026 Overhang contributors. Data provided by <a href="https://www.coingecko.com" rel="noopener">CoinGecko</a>.</p>
 <p class="fbar-r"><a href="/method/#disclaimer">Disclaimer</a><a href="/method/">Method</a>
-<button type="button" class="linkish" id="preview-stale">Preview old-data state</button></p></div>
+<button type="button" class="linkish" id="preview-stale">Preview old-data state</button>
+<button type="button" class="icon-btn theme-btn" id="theme-btn" aria-label="Switch to light theme">{icon("moon", "ic i-moon")}{icon("sun", "ic i-sun")}</button></p></div>
 </div></footer>"""

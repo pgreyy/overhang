@@ -42,6 +42,28 @@
     });
   })();
 
+  /* theme: dark by default, the footer button switches and remembers */
+  (function () {
+    var d = document.documentElement, btn = $('#theme-btn'), meta = $('meta[name="theme-color"]');
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function sync() {
+      var dark = d.getAttribute('data-theme') !== 'light';
+      if (btn) btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+      if (meta) meta.setAttribute('content', getComputedStyle(d).getPropertyValue('--canvas').trim());
+    }
+    sync();
+    if (!btn) return;
+    var t = null;
+    btn.addEventListener('click', function () {
+      var next = d.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      if (!reduce.matches) { d.classList.add('theme-fade'); clearTimeout(t); t = setTimeout(function () { d.classList.remove('theme-fade'); }, 200); }
+      d.setAttribute('data-theme', next);
+      try { localStorage.setItem('ov-theme', next); } catch (e) { /* storage off: applies to this page only */ }
+      sync();
+      document.dispatchEvent(new CustomEvent('ov-theme'));
+    });
+  })();
+
   /* notices: close with X, reopen with the i button; remembered per notice */
   document.addEventListener('click', function (e) {
     var x = e.target.closest && e.target.closest('[data-dismiss], [data-reopen]');

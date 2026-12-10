@@ -1,4 +1,5 @@
-/* Overhang design tokens. Light theme. Every colour, size and timing lives here; site.css uses only these. */
+/* Overhang design tokens. Dark theme by default, light on request. Every colour, size and timing lives here;
+   site.css uses only these. */
 @font-face { font-family: "Archivo"; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/archivo-latin-400-normal.woff2) format("woff2"); }
 @font-face { font-family: "Archivo"; font-style: normal; font-weight: 500; font-display: swap; src: url(/fonts/archivo-latin-500-normal.woff2) format("woff2"); }
 @font-face { font-family: "Archivo"; font-style: normal; font-weight: 600; font-display: swap; src: url(/fonts/archivo-latin-600-normal.woff2) format("woff2"); }
@@ -9,8 +10,9 @@
 @font-face { font-family: "Chivo Mono"; font-style: normal; font-weight: 700; font-display: swap; src: url(/fonts/chivo-mono-latin-700-normal.woff2) format("woff2"); }
 @font-face { font-family: "Syne"; font-style: normal; font-weight: 800; font-display: swap; src: url(/fonts/syne-latin-800-normal.woff2) format("woff2"); }
 
-:root {
-  /* colour */
+/* light colours */
+:root[data-theme="light"] {
+  color-scheme: light;
   --canvas: #F8F9FA;
   --surface: #FFFFFF;
   --muted: #F1F3F5;
@@ -35,7 +37,45 @@
   --pill: rgba(15, 23, 42, .06);
   --footer-glow: rgba(29, 78, 216, .04);
   --shadow-float: 0 10px 28px -6px rgba(15, 23, 42, .09), 0 4px 10px -4px rgba(15, 23, 42, .04);
+  --btn-bg: #0F172A; --btn-text: #FFFFFF;
+  --code-bg: #0F172A; --code-text: #FFFFFF;
+  --scroll-thumb: #CBD5E1;
+}
 
+/* dark colours: the default */
+:root, :root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #0B0F14;
+  --surface: #111720;
+  --muted: #172029;
+  --ink: #E6EAF0;
+  --slate: #94A3B8;
+  --hairline: #1F2A37;
+  --hairline-strong: #2E3D4F;
+  --severe: #F87171;
+  --severe-text: #F87171;
+  --watch: #FBBF24;
+  --watch-text: #FBBF24;
+  --normal: #34D399;
+  --normal-text: #34D399;
+  --accent: #60A5FA;
+  --severe-tint: rgba(248, 113, 113, .12); --severe-line: rgba(248, 113, 113, .38);
+  --watch-tint: rgba(251, 191, 36, .12); --watch-line: rgba(251, 191, 36, .38);
+  --normal-tint: rgba(52, 211, 153, .12); --normal-line: rgba(52, 211, 153, .38);
+  --accent-tint: rgba(96, 165, 250, .12); --accent-line: rgba(96, 165, 250, .38);
+  --banner-bg: rgba(251, 191, 36, .10); --banner-line: rgba(251, 191, 36, .40); --banner-text: #FCD34D;
+  --select-bg: rgba(96, 165, 250, .24); --select-text: #DBEAFE;
+  --row-hover: #151C26;
+  --pill: rgba(230, 234, 240, .07);
+  --footer-glow: rgba(96, 165, 250, .06);
+  --shadow-float: 0 10px 28px -6px rgba(0, 0, 0, .55), 0 4px 10px -4px rgba(0, 0, 0, .4);
+  --btn-bg: #60A5FA; --btn-text: #0B0F14;
+  --code-bg: #0B0F14; --code-text: #E6EAF0;
+  --scroll-thumb: #2E3D4F;
+}
+:root[data-theme="light"] { color-scheme: light; }
+
+:root {
   /* type */
   --font-ui: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "Chivo Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;

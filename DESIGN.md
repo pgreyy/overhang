@@ -7,6 +7,9 @@ variables. There is one theme for now, structured so a dark theme can be added b
 
 ## Colour
 
+- Themes: dark by default for every first visit, light on request. The footer button switches and remembers the
+  choice. Both themes use the same token names in [site_static/tokens.css](site_static/tokens.css); components use
+  only tokens.
 - Surfaces: canvas (page), surface (cards, header, footer, tables), muted (table headers, chips, tracks).
 - Text: ink for primary text and the mark, slate for labels and secondary text.
 - Lines: hairline for borders, hairline-strong for hover borders.
