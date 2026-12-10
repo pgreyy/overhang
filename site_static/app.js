@@ -276,31 +276,38 @@
     var table = $('#board');
     if (!table) return;
     var body = table.tBodies[0], rows = $$('tr.row', body), empty = $('tr.empty', body);
-    var more = $('tr.more-row', body), moreBtn = $('#fold-btn'), FOLD = 20;
-    var st = { level: 'all', src: 'all', q: '', key: 'ratio', dir: -1, open: false };
+    var pager = $('#pager'), prev = $('#pg-prev'), next = $('#pg-next'), pgl = $('#pg-l'), PAGE = 20;
+    var st = { level: 'all', src: 'all', q: '', key: 'ratio', dir: -1, page: 0 };
     function num(r, k) { var v = r.getAttribute('data-' + k); return v === '' || v == null ? null : parseFloat(v); }
     function apply() {
-      var n = 0, q = st.q;
-      rows.forEach(function (r) {
+      var q = st.q, shown = [];
+      $$('tr.row', body).forEach(function (r) {
         var ok = (st.level === 'all' || r.getAttribute('data-level') === st.level)
           && (st.src === 'all' || r.getAttribute('data-sol') === st.src)
           && (!q || r.getAttribute('data-sym').indexOf(q) >= 0 || r.getAttribute('data-name').indexOf(q) >= 0);
-        r.hidden = !ok; if (ok) n++;
+        r.hidden = !ok; if (ok) shown.push(r);
       });
+      var n = shown.length, last = Math.max(0, Math.ceil(n / PAGE) - 1);
+      st.page = Math.min(st.page, last);
+      var a = st.page * PAGE, b = Math.min(n, a + PAGE);
+      shown.forEach(function (r, j) { r.classList.toggle('is-off', j < a || j >= b); });
       empty.hidden = n > 0;
-      var foldable = st.level === 'all' && st.src === 'all' && !q && rows.length > FOLD;
-      $$('tr.row', body).forEach(function (r, j) { r.classList.toggle('is-fold', j >= FOLD); });
-      table.classList.toggle('is-folded', foldable && !st.open);
-      if (more) {
-        more.hidden = !foldable;
-        moreBtn.textContent = st.open ? 'Show fewer' : moreBtn.getAttribute('data-all');
-        moreBtn.setAttribute('aria-expanded', st.open ? 'true' : 'false');
-      }
+      if (!pager) return;
+      pager.hidden = n <= PAGE;
+      pgl.textContent = (a + 1) + ' to ' + b + ' of ' + n;
+      prev.disabled = st.page === 0; next.disabled = st.page >= last;
     }
-    if (moreBtn) moreBtn.addEventListener('click', function () {
-      st.open = !st.open; apply();
-      if (!st.open) more.scrollIntoView({ block: 'nearest' });
-    });
+    function reset() { st.page = 0; apply(); }
+    function turn(d) {
+      st.page += d; apply();
+      var box = table.closest('.table-card') || table;
+      box.scrollIntoView({ block: 'start' });
+      (d > 0 && next.disabled ? prev : d < 0 && prev.disabled ? next : d > 0 ? next : prev).focus();
+    }
+    if (pager) {
+      prev.addEventListener('click', function () { turn(-1); });
+      next.addEventListener('click', function () { turn(1); });
+    }
     function sort() {
       var k = st.key, d = st.dir;
       rows.slice().sort(function (a, b) {
@@ -309,8 +316,8 @@
         if (x === null) return 1;
         if (y === null) return -1;
         return (x - y) * d;
-      }).forEach(function (r) { body.insertBefore(r, more || empty); });
-      apply();
+      }).forEach(function (r) { body.insertBefore(r, empty); });
+      reset();
       $$('th[aria-sort]', table).forEach(function (th) {
         var b = $('.sort', th);
         th.setAttribute('aria-sort', b && b.getAttribute('data-key') === k ? (d < 0 ? 'descending' : 'ascending') : 'none');
@@ -319,12 +326,12 @@
     $$('#lv-tabs .seg-b').forEach(function (b, _, all) {
       b.addEventListener('click', function () {
         all.forEach(function (x) { x.classList.toggle('is-on', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-        st.level = b.getAttribute('data-level'); apply();
+        st.level = b.getAttribute('data-level'); reset();
       });
     });
     var srcSel = $('#f-src'), fq = $('#f-q');
-    if (srcSel) srcSel.addEventListener('change', function () { st.src = srcSel.value; apply(); });
-    if (fq) fq.addEventListener('input', function () { st.q = fq.value.trim().toLowerCase(); apply(); });
+    if (srcSel) srcSel.addEventListener('change', function () { st.src = srcSel.value; reset(); });
+    if (fq) fq.addEventListener('input', function () { st.q = fq.value.trim().toLowerCase(); reset(); });
     $$('.sort', table).forEach(function (b) {
       b.addEventListener('click', function () {
         var k = b.getAttribute('data-key');
@@ -425,15 +432,20 @@
     var sel = $('#toc-sel');
     if (sel) sel.addEventListener('change', function () { location.hash = sel.value; });
     var links = $$('.toc li a');
-    if (links.length && 'IntersectionObserver' in window) {
-      var io = new IntersectionObserver(function (es) {
-        es.forEach(function (e) {
-          if (!e.isIntersecting) return;
-          links.forEach(function (a) { a.classList.toggle('is-on', a.getAttribute('href') === '#' + e.target.id); });
-          if (sel) sel.value = '#' + e.target.id;
-        });
-      }, { rootMargin: '-20% 0px -70% 0px' });
-      $$('.doc section[id]').forEach(function (s) { io.observe(s); });
+    var secs = $$('.doc section[id]');
+    if (secs.length) {
+      var raf = 0;
+      var mark = function () {
+        raf = 0;
+        var line = window.innerHeight * 0.3, cur = secs[0], best = -Infinity;
+        secs.forEach(function (s) { var t = Math.round(s.getBoundingClientRect().top); if (t <= line && t > best) { best = t; cur = s; } });
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) cur = secs[secs.length - 1];
+        links.forEach(function (a) { a.classList.toggle('is-on', a.getAttribute('href') === '#' + cur.id); });
+        if (sel) sel.value = '#' + cur.id;
+      };
+      window.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(mark); }, { passive: true });
+      window.addEventListener('hashchange', mark);
+      mark();
     }
     var box = $('#recompute');
     if (!box) return;

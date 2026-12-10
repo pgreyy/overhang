@@ -4,7 +4,7 @@ import json
 from .fmt import DISCLAIMER, E, NAME, REPO_URL, SITE_URL, hhmm, ratio_txt
 from .parts import MARK, NOTICE_KEYS, LevelBadge, Notice, icon
 
-ASSET_V = "6"
+ASSET_V = "7"
 HEAD_JS = ("<script>(function(d){d.classList.add('js');try{var k=[%s];for(var i=0;i<k.length;i++)"
            "if(localStorage.getItem('ov-notice-'+k[i])==='closed')d.classList.add('nd-'+k[i]);}catch(e){}})"
            "(document.documentElement)</script>") % ",".join("'%s'" % k for k in NOTICE_KEYS)
