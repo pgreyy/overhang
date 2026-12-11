@@ -25,6 +25,26 @@ def _ticks_lin(lo, hi, n=3):
     return [lo + (hi - lo) * k / n for k in range(n + 1)]
 
 
+GAP_H = 3  # hours without a usable snapshot that count as a gap: shaded, and the lines break there
+
+
+def _segments(xs, vals, ts):
+    """Polyline point lists, split wherever the time between two snapshots is over GAP_H."""
+    segs, cur = [], []
+    for i, (x, v) in enumerate(zip(xs, vals)):
+        if cur and (_iso(ts[i]) - _iso(ts[i - 1])).total_seconds() / 3600 > GAP_H:
+            segs.append(cur)
+            cur = []
+        cur.append((x, v))
+    segs.append(cur)
+    out = []
+    for s in segs:
+        if len(s) == 1:  # a lone snapshot: a short tick so it stays visible
+            s = [(s[0][0] - 0.002, s[0][1]), (s[0][0] + 0.002, s[0][1])]
+        out.append(" ".join(f"{x * 1000:.1f},{y:.2f}" for x, y in s))
+    return out
+
+
 def _chart(points, key):
     pts = [p for p in points if p["r"] and p["oi"] and p["d"]]
     if len(pts) < 2:
@@ -46,8 +66,16 @@ def _chart(points, key):
     ulo, uhi = math.log10(min(us) / 1.6), math.log10(max(us) * 1.6)
     yu = lambda v: (math.log10(v) - ulo) / (uhi - ulo)
     W = 1000.0
-    line = " ".join(f"{x * W:.1f},{(1 - yr(r)) * 100:.2f}" for x, r in zip(xs, rs))
-    dep = " ".join(f"{x * W:.1f},{(1 - yu(p['d'])) * 100:.2f}" for x, p in zip(xs, pts))
+    ts = [p["t"] for p in pts]
+    line = "".join(f'<polyline class="ln-ratio" points="{s}"/>'
+                   for s in _segments(xs, [(1 - yr(r)) * 100 for r in rs], ts))
+    dep = "".join(f'<polyline class="ln-dep" points="{s}"/>'
+                  for s in _segments(xs, [(1 - yu(p["d"])) * 100 for p in pts], ts))
+    gaps = [(xs[i - 1], xs[i]) for i in range(1, len(pts))
+            if (_iso(ts[i]) - _iso(ts[i - 1])).total_seconds() / 3600 > GAP_H]
+    gap_r = "".join(f'<rect class="gap" x="{a * W:.1f}" y="0" width="{(b - a) * W:.1f}" height="100"/>' for a, b in gaps)
+    gap_l = "".join(f'<span class="gap-l" style="left:{(a + b) / 2 * 100:.1f}%">{"No data yet" if i == 0 and a == 0 else "No data"}</span>'
+                    for i, (a, b) in enumerate(gaps) if b - a >= 0.08)
     bw = max(1.5, min(14.0, W / len(pts) * 0.55))
     bars = "".join(f'<rect x="{x * W - bw / 2:.1f}" y="{(1 - yu(p["oi"])) * 100:.2f}" width="{bw:.1f}" '
                    f'height="{yu(p["oi"]) * 100:.2f}"/>' for x, p in zip(xs, pts))
@@ -66,9 +94,9 @@ def _chart(points, key):
             for x, p in zip(xs, pts)]
     return f"""<div class="chart" data-range="{key}" hidden>
 <div class="plot plot-r"><div class="yax">{rt}</div><div class="pa">
-<svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">{thr}<polyline class="ln-ratio" points="{line}"/></svg>{thr_lbl}</div></div>
+<svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">{gap_r}{thr}{line}</svg>{thr_lbl}{gap_l}</div></div>
 <div class="plot plot-u"><div class="yax">{ut}</div><div class="pa">
-<svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><g class="bars-oi">{bars}</g><polyline class="ln-dep" points="{dep}"/></svg></div></div>
+<svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">{gap_r}<g class="bars-oi">{bars}</g>{dep}</svg></div></div>
 <div class="xax">{xt}</div>
 <div class="hover" aria-hidden="true"><span class="cross"></span><span class="hdot"></span><div class="tip"></div></div>
 <script type="application/json" class="chart-data">{json.dumps(data, separators=(",", ":"))}</script>
@@ -229,6 +257,8 @@ def TokenPage(x, m):
     sw = "".join(f'<a class="chip{" is-on" if t["cid"] == x["cid"] else ""}" href="/token/{E(t["symbol"])}/"'
                  f'{cur if t["cid"] == x["cid"] else ""}><span>{E(t["symbol"])}</span>'
                  f'<span class="mono muted">{ratio_txt(t["ratio"])}</span></a>' for t in top8)
+    sw = (f'<span class="sw-l small muted">Top {len(top8)} by ratio</span>{sw}'
+          f'<a class="chip chip-all" href="/">All {len(m["tokens"])}</a>')
     side = x["down"] if x["thinner"] == "down" else x["up"]
     fund = DASH if x["funding"] is None else f'{x["funding"]:+.4f}% per 8h'
     return f"""<div class="top-row">

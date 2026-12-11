@@ -1,9 +1,9 @@
 # Overhang design
 
-The site is a dense, light data board: numbers first, one accent colour for links and focus, and a level that is
-always written as a word next to its colour. All values live as CSS variables in
-[site_static/tokens.css](site_static/tokens.css); [site_static/site.css](site_static/site.css) uses only those
-variables. There is one theme for now, structured so a dark theme can be added by overriding the variables.
+The site is a dense data board, dark by default with a light option: numbers first, one accent colour for links
+and focus, and a level that is always written as a word next to its colour. All values live as CSS variables in
+[site_static/tokens.css](site_static/tokens.css), with one set for each theme under the same names;
+[site_static/site.css](site_static/site.css) uses only those variables.
 
 ## Colour
 

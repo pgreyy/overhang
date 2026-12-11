@@ -4,7 +4,7 @@ import json
 from .fmt import DISCLAIMER, E, NAME, REPO_URL, SITE_URL, hhmm, ratio_txt
 from .parts import MARK, NOTICE_KEYS, LevelBadge, Notice, icon
 
-ASSET_V = "9"
+ASSET_V = "10"
 HEAD_JS = ("<script>(function(d){d.classList.add('js');try{var t=localStorage.getItem('ov-theme');"
            "if(t==='light'||t==='dark')d.setAttribute('data-theme',t);}catch(e){}try{var k=[%s];for(var i=0;i<k.length;i++)"
            "if(localStorage.getItem('ov-notice-'+k[i])==='closed')d.classList.add('nd-'+k[i]);}catch(e){}})"
