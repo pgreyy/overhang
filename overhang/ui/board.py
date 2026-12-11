@@ -3,6 +3,7 @@ import math
 from ..levels import SEVERE, WATCH
 from .fmt import DASH, E, pct, ratio_txt, usd
 from .parts import Carousel, DriverBadge, LevelBadge, Sparkline, SplitBar, StatCard, TxLink, icon
+from .tips import RATIO_HEAD, RatioTip, Tip
 
 PAGE = 20  # rows per page
 
@@ -15,7 +16,7 @@ def _num(v):
     return "" if v is None else f"{v:.6g}"
 
 
-def BoardRow(x, max_log):
+def BoardRow(x, max_log, m):
     r = x["ratio"]
     bar = (min(1.0, math.log10(max(r, 1)) / max_log) * 100) if r and max_log else 0
     side = x["down"] if x["thinner"] == "down" else x["up"]
@@ -25,7 +26,7 @@ def BoardRow(x, max_log):
 <td class="c-rank mono">{x['rank']}</td>
 <td class="c-tok"><a class="row-link" href="/token/{E(x['symbol'])}/"><span class="sym">{E(x['symbol'])}</span><span class="name">{E(x['cid'])}</span></a></td>
 <td class="c-lvl">{LevelBadge(x['level'])}</td>
-<td class="c-ratio num"><span class="mono ratio-v">{ratio_txt(r)}</span><span class="rbar" aria-hidden="true"><span class="rbar-f lv-{x['level']}" style="width:{bar:.0f}%"></span></span></td>
+<td class="c-ratio num">{RatioTip(x, m, f"rt-{x['rank']}", f'<span class="mono ratio-v">{ratio_txt(r)}</span>')}<span class="rbar" aria-hidden="true"><span class="rbar-f lv-{x['level']}" style="width:{bar:.0f}%"></span></span></td>
 <td class="c-chg num mono" data-label="24h"{span}>{pct(x['d_ratio'])}</td>
 <td class="c-oi num" data-label="Open interest"><span class="mono">{usd(x['oi'])}</span><span class="sub mono">{pct(x['d_oi'])}</span></td>
 <td class="c-dep num mono" data-label="Depth (2%)">{usd(x['used'])}</td>
@@ -57,11 +58,15 @@ def _rail(m):
 </aside>"""
 
 
-SRC_TH = (f'<th class="c-src" scope="col"><span class="th-tip"><button type="button" class="tip-btn" '
-          f'aria-expanded="false" aria-describedby="src-tip">Depth source{icon("info", "ic ic-s")}</button>'
-          f'<span class="tip-card" id="src-tip" role="tooltip"><span class="sw"><span class="k k-cex"></span>'
-          f'Exchange order books</span><span class="sw"><span class="k k-jup"></span>Jupiter quotes on Solana</span>'
-          f'<span class="tip-note">A fully dark bar means no Solana depth.</span></span></span></th>')
+SRC_TH = ('<th class="c-src" scope="col">' + Tip(
+    f'Depth source{icon("info", "ic ic-s")}',
+    '<span class="sw"><span class="k k-cex"></span>Exchange order books</span><span class="sw"><span class="k k-jup">'
+    '</span>Jupiter quotes on Solana</span><span class="tip-note">A fully dark bar means no Solana depth.</span>',
+    "src-tip") + '</th>')
+RATIO_TH = ('<th class="c-ratio num" scope="col" aria-sort="descending"><span class="th-in">'
+            f'<button type="button" class="sort" data-key="ratio">Ratio{icon("sort", "ic ic-s")}</button>'
+            + Tip(icon("info", "ic ic-s"), f"<span>{RATIO_HEAD}</span>", "ratio-tip", "tip-icon", "About the ratio")
+            + '</span></th>')
 
 
 def Board(m):
@@ -92,7 +97,7 @@ def Board(m):
              StatCard("Latest record", rec_val, rec_line),
              StatCard("Scorecard", f'{sc["scored"]} of {sc["recorded"]}',
                         f'scored; {sc["f_hit"]} of {sc["f_n"]} moved over {sc["large"] * 100:.0f}%')]
-    rows = "".join(BoardRow(x, max_log) for x in toks)
+    rows = "".join(BoardRow(x, max_log, m) for x in toks)
     n_t = len(toks)
     pager = (f'<nav class="pager" id="pager" aria-label="Board pages"{"" if n_t > PAGE else " hidden"}>'
              f'<button type="button" class="icon-btn pg-b" id="pg-prev" aria-label="Previous page" disabled>{icon("back")}</button>'
@@ -111,7 +116,7 @@ def Board(m):
                     f'<button type="button" class="sort" data-key="{key}">{label}{icon("sort", "ic ic-s")}</button></th>')
         return f'<th class="{cls}" scope="col"{t}>{label}</th>'
 
-    head = (th("c-rank", "#") + th("c-tok", "Token") + th("c-lvl", "Level") + th("c-ratio num", "Ratio", "ratio")
+    head = (th("c-rank", "#") + th("c-tok", "Token") + th("c-lvl", "Level") + RATIO_TH
             + th("c-chg num", "24h change", "chg") + th("c-oi num", "Open interest", "oi")
             + th("c-dep num", "Depth (2%)", "dep", "Thinner side") + SRC_TH
             + th("c-why", "Why it moved") + th("c-fund num", "Funding", "fund", "Per 8 hours, weighted by open interest")

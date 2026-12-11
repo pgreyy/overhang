@@ -91,6 +91,30 @@
     });
     document.addEventListener('click', function () { closeAll(null); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(null); });
+    /* place a tooltip card inside the viewport: below its trigger, or above when there is no room */
+    function place(h) {
+      var card = $('.tip-card', h), btn = $('.tip-btn', h);
+      if (!card || getComputedStyle(card).display === 'none') return;
+      var r = btn.getBoundingClientRect(), vw = document.documentElement.clientWidth, gap = 8;
+      /* usable band: below the sticky header, above the phone tab bar */
+      var hdr = $('.hdr'), bar = $('.tabbar');
+      var lo = hdr ? Math.max(0, hdr.getBoundingClientRect().bottom) : 0;
+      var hi = window.innerHeight;
+      if (bar && getComputedStyle(bar).display !== 'none') hi = Math.min(hi, bar.getBoundingClientRect().top);
+      var w = card.offsetWidth, ht = card.offsetHeight;
+      var left = Math.max(gap, Math.min(r.left, vw - w - gap));
+      var top = r.bottom + gap;
+      if (top + ht > hi - gap) top = r.top - gap - ht >= lo + gap ? r.top - gap - ht : Math.max(lo + gap, hi - ht - gap);
+      card.style.left = left + 'px'; card.style.top = top + 'px';
+    }
+    $$('.th-tip').forEach(function (h) {
+      var go = function () { requestAnimationFrame(function () { place(h); }); };
+      h.addEventListener('mouseenter', go); h.addEventListener('focusin', go); h.addEventListener('click', go);
+    });
+    var rq = 0;
+    function replace() { rq = 0; $$('.th-tip').forEach(function (h) { if (h.matches(':hover, :focus-within, .is-open')) place(h); }); }
+    window.addEventListener('scroll', function () { if (!rq) rq = requestAnimationFrame(replace); }, { passive: true, capture: true });
+    window.addEventListener('resize', function () { if (!rq) rq = requestAnimationFrame(replace); });
   })();
 
   /* stat card carousel: slides one card every 5 seconds when the cards do not all fit */

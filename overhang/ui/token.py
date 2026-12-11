@@ -4,6 +4,7 @@ import datetime as dt, json, math
 from ..levels import SEVERE, WATCH
 from .fmt import DASH, E, RISK_LABEL, day, day_short, pct, ratio_txt, usd, usd_full, when
 from .parts import DriverBadge, LevelBadge, Notice, SplitBar, TxLink, icon
+from .tips import RatioTip
 
 RANGES = [("24H", 24), ("7D", 24 * 7), ("14D", 24 * 14), ("30D", 24 * 30)]
 ASSUMPTIONS = [
@@ -238,7 +239,7 @@ def TokenPage(x, m):
 <section class="card tok-head">
 <div class="z z-main">
 <div class="tok-id"><h1 class="h1">{E(x['symbol'])}</h1><span class="name">{E(x['cid'])}</span>{LevelBadge(x['level'])}</div>
-<p class="hero">{ratio_txt(x['ratio'])}</p>
+<p class="hero">{RatioTip(x, m, "rt-hero", ratio_txt(x['ratio']))}</p>
 <dl class="kv"><dt>Open interest</dt><dd>{usd_full(x['oi'])}</dd>
 <dt>Depth (2%)</dt><dd>{usd_full(x['used'])} <span class="muted">{'downside' if x['thinner'] == 'down' else 'upside'}</span></dd></dl>
 </div>
